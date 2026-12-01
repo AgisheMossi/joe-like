@@ -7,7 +7,7 @@
         android:allowBackup="true"
         android:usesCleartextTraffic="false"
         android:label="JOE LIKE"
-        android:icon="@drawable/ic_joelike"
+        android:icon="@drawable/icon_512"
         android:theme="@style/AppTheme">
 
         <activity

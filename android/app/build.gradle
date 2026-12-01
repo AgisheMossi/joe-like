@@ -10,12 +10,22 @@ android {
         applicationId 'com.joelike.app'
         minSdk 23
         targetSdk 35
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
+    }
+
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('JOELIKE_KEYSTORE_PATH'))
+            storePassword System.getenv('JOELIKE_KEYSTORE_PASSWORD')
+            keyAlias System.getenv('JOELIKE_KEY_ALIAS')
+            keyPassword System.getenv('JOELIKE_KEY_PASSWORD')
+        }
     }
 
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
         }
     }

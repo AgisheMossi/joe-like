@@ -1,4 +1,3 @@
-
 name: Build JOE LIKE APK
 
 on:
@@ -36,13 +35,26 @@ jobs:
         run: |
           sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Construire le fichier APK
-        run: gradle -p android assembleDebug
+      - name: Restaurer la clé de signature
+        env:
+          KEYSTORE_BASE64: ${{ secrets.JOELIKE_KEYSTORE_BASE64 }}
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/joelike-release.jks"
+          echo "JOELIKE_KEYSTORE_PATH=$RUNNER_TEMP/joelike-release.jks" >> "$GITHUB_ENV"
 
-      - name: Publier le fichier APK
+      - name: Construire l'APK signée
+        env:
+          JOELIKE_KEYSTORE_PASSWORD: ${{ secrets.JOELIKE_KEYSTORE_PASSWORD }}
+          JOELIKE_KEY_ALIAS: ${{ secrets.JOELIKE_KEY_ALIAS }}
+          JOELIKE_KEY_PASSWORD: ${{ secrets.JOELIKE_KEY_PASSWORD }}
+          JOELIKE_KEYSTORE_PATH: ${{ runner.temp }}/joelike-release.jks
+        run: gradle -p android assembleRelease
+
+      - name: Publier l'APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "joelike-${{ github.run_number }}" android/app/build/outputs/apk/debug/app-debug.apk \
+          gh release create "joelike-${{ github.run_number }}" \
+            android/app/build/outputs/apk/release/app-release.apk \
             --title "JOE LIKE APK ${{ github.run_number }}" \
-            --notes "Application Android JOE LIKE. Téléchargez app-debug.apk."
+            --notes "Nouvelle version de l'application Android JOE LIKE."

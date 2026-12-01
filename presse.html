@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google" content="notranslate">
+<title>Dossier de presse – Joe Like</title>
+<meta name="description" content="Dossier de presse de Joe Like : biographie, titres, liens, photos et contact.">
+<meta name="theme-color" content="#0B1F4B">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B1F4B;--pink:#FF2E88;--bg:#fff;--surface:#EEF1F8;--text:#0B1F4B;--muted:#5B6787;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#07153A;--surface:#0F2A63;--text:#fff;--muted:#A9B5D6;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:400 16px/1.6 "DM Sans",system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:720px;margin:0 auto;padding:0 22px 40px}
+header{background:var(--navy);color:#fff;padding:calc(22px + env(safe-area-inset-top,0px)) 22px 28px}
+header .in{max-width:720px;margin:0 auto}
+header a.back{color:#C5CFEA;font-size:15px;text-decoration:none}
+header h1{font:800 44px/1.05 "Bricolage Grotesque",system-ui,sans-serif;margin-top:14px}
+header h1 span{color:var(--pink)}
+header p{color:#C5CFEA;margin-top:6px}
+h2{font:700 26px/1.1 "Bricolage Grotesque",system-ui,sans-serif;margin:30px 0 12px}
+p.t{margin-bottom:12px;max-width:62ch}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;background:var(--surface);border-radius:16px;padding:16px}
+.facts b{color:var(--muted);font-weight:500}
+ul.tr{list-style:none;padding:0}
+ul.tr li{padding:8px 0;border-bottom:1px solid var(--surface)}
+ul.tr small{color:var(--muted);display:block}
+.btn{display:inline-flex;align-items:center;background:var(--pink);color:#fff;border:0;border-radius:999px;padding:11px 20px;font:700 15px "DM Sans",sans-serif;text-decoration:none;cursor:pointer;min-height:44px}
+.btn.alt{background:var(--navy);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.photos{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.photos figure{background:var(--surface);border-radius:14px;overflow:hidden}
+.photos img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.photos a{display:block;text-align:center;padding:10px;font-weight:700;color:var(--text);font-size:14px}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media print{
+  header{background:#fff!important;color:#000}header a.back,header p{color:#333}
+  .noprint{display:none!important}
+  body{background:#fff;color:#000}.facts,.photos figure{background:#fff;border:1px solid #ccc}
+  h2{break-after:avoid}.photos figure{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <a class="back noprint" href="index.html">← Retour au site</a>
+  <h1>Joe <span>Like</span></h1>
+  <p>Dossier de presse · Rumba congolaise, Afrobeat, Afro-pop et R&amp;B</p>
+</div></header>
+<div class="wrap">
+  <div class="row noprint" style="margin-top:22px"><button class="btn" id="print">Imprimer / enregistrer en PDF</button></div>
+
+  <h2>En bref</h2>
+  <div class="facts">
+    <b>Nom</b><span>Joe Like (Jonathan Lukambo)</span>
+    <b>Naissance</b><span>24 mars, Goma (République démocratique du Congo)</span>
+    <b>Genres</b><span>Rumba congolaise, Afrobeat, Afro-pop, R&amp;B</span>
+    <b>Label</b><span>Lurhex Production</span>
+  </div>
+
+  <h2>Biographie</h2>
+  <p class="t">Né un 24 mars à Goma, en République démocratique du Congo, Jonathan Lukambo, alias Joe Like, est un artiste aux multiples facettes. Bercé par les rythmes envoûtants de l’Afrique et les mélodies soul de l’Amérique, il développe très jeune une passion dévorante pour la musique.</p>
+  <p class="t">Issu d’une famille profondément religieuse et mélomane, Joe baigne dans la musique dès l’enfance. Son père, pasteur, lui transmet sa passion de la guitare et lui apprend les accords et les techniques de jeu. Sa mère, choriste et diaconesse, lui insuffle le sens du rythme et de l’harmonie en l’emmenant chanter dans la chorale de l’église.</p>
+  <p class="t">Ces influences ont façonné son identité artistique et son style unique, qui marie les sonorités traditionnelles de la rumba congolaise aux rythmes modernes de l’Afrobeat, de l’Afro-pop et du R&amp;B.</p>
+
+  <h2>Titres</h2>
+  <ul class="tr" id="tr"></ul>
+
+  <h2>Liens</h2>
+  <div class="row">
+    <a class="btn alt" href="https://open.spotify.com/artist/79iYQmZKVGRrPZSELgHJrq" target="_blank" rel="noopener">Spotify</a>
+    <a class="btn alt" href="https://music.apple.com/fr/artist/joe-like/1748121013" target="_blank" rel="noopener">Apple Music</a>
+    <a class="btn alt" href="https://www.youtube.com/@JOELIKEofficial" target="_blank" rel="noopener">YouTube</a>
+    <a class="btn alt" href="https://www.instagram.com/joelike_l" target="_blank" rel="noopener">Instagram</a>
+    <a class="btn alt" href="https://www.facebook.com/share/1CabcaV1CG/" target="_blank" rel="noopener">Facebook</a>
+    <a class="btn alt" href="https://share.google/oSrqOnNOQMqwa9AxG" target="_blank" rel="noopener">TikTok</a>
+  </div>
+
+  <h2>Contact</h2>
+  <div class="row" id="contact"></div>
+
+  <h2>Photos</h2>
+  <p class="t noprint">Touche « Télécharger » sous une photo pour l’enregistrer.</p>
+  <div class="photos" id="ph"></div>
+</div>
+<script src="config.js"></script>
+<script>
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fmt(s){return Math.floor(s/60)+":"+("0"+Math.floor(s%60)).slice(-2)}
+document.getElementById("tr").innerHTML=TRACKS.map(function(x){return '<li>'+esc(x.t)+'<small>'+esc(x.a)+' · '+fmt(x.d)+'</small></li>'}).join("");
+var c="";
+if(CONTACT.email)c+='<a class="btn" href="mailto:'+esc(CONTACT.email)+'">'+esc(CONTACT.email)+'</a>';
+if(CONTACT.whatsapp)c+='<a class="btn alt" href="https://wa.me/'+CONTACT.whatsapp.replace(/\D/g,"")+'" target="_blank" rel="noopener">WhatsApp</a>';
+if(!c)c='<a class="btn" href="https://www.instagram.com/lurhex_production" target="_blank" rel="noopener">Contacter le label (Instagram)</a>';
+document.getElementById("contact").innerHTML=c;
+var h="";
+for(var i=1;i<=6;i++){var f="photo-0"+i+".jpg";h+='<figure><img src="'+f+'" alt="Photo de presse de Joe Like '+i+'" loading="lazy"><a class="noprint" href="'+f+'" download="joe-like-presse-'+i+'.jpg">Télécharger</a></figure>'}
+document.getElementById("ph").innerHTML=h;
+document.getElementById("print").addEventListener("click",function(){window.print()});
+</script>
+</body>
+</html>

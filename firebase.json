@@ -1,3 +1,4 @@
+
 {
   "hosting": {
     "public": ".",
@@ -7,10 +8,26 @@
       "README.md",
       ".github/**"
     ],
-    "rewrites": [
+    "redirects": [
       {
         "source": "/",
-        "destination": "/download.html"
+        "destination": "/download.html",
+        "type": 302
+      },
+      {
+        "source": "/index.html",
+        "destination": "/download.html",
+        "type": 302
+      },
+      {
+        "source": "/offline.html",
+        "destination": "/download.html",
+        "type": 302
+      },
+      {
+        "source": "/presse.html",
+        "destination": "/download.html",
+        "type": 302
       }
     ]
   }

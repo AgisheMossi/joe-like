@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B1F4B">
+  <meta name="description" content="Télécharge l'application officielle JOE LIKE pour Android.">
+  <title>Télécharger JOE LIKE</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #07153A;
+      color: white;
+      font-family: "DM Sans", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+    }
+
+    .logo {
+      width: 82px;
+      height: 82px;
+      border-radius: 24px;
+      background: #FF2E88;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 24px;
+      font: 800 35px "Bricolage Grotesque", sans-serif;
+    }
+
+    h1 {
+      font: 800 42px "Bricolage Grotesque", sans-serif;
+      letter-spacing: -1px;
+    }
+
+    h1 span {
+      color: #FF2E88;
+    }
+
+    .subtitle {
+      color: #C5CFEA;
+      margin: 12px 0 28px;
+      line-height: 1.6;
+    }
+
+    .card {
+      background: #0F2A63;
+      border: 1px solid #25427F;
+      border-radius: 22px;
+      padding: 24px 20px;
+      margin-bottom: 20px;
+    }
+
+    .version {
+      display: inline-block;
+      background: #183B82;
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 30px;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font: 700 23px "Bricolage Grotesque", sans-serif;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      color: #C5CFEA;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .download {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      min-height: 54px;
+      margin-top: 22px;
+      border-radius: 999px;
+      background: #FF2E88;
+      color: white;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+      transition: .2s;
+    }
+
+    .download:active {
+      transform: scale(.97);
+    }
+
+    .download.disabled {
+      opacity: .5;
+      pointer-events: none;
+    }
+
+    .info {
+      color: #A9B5D6;
+      font-size: 13px;
+      line-height: 1.7;
+      margin-top: 18px;
+    }
+
+    .back {
+      display: inline-block;
+      margin-top: 22px;
+      color: #FF80B7;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    #status {
+      color: #FFB5D3;
+      font-size: 13px;
+      margin-top: 12px;
+      min-height: 20px;
+    }
+
+    footer {
+      margin-top: 30px;
+      color: #7485AE;
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+
+    <div class="logo">JL</div>
+
+    <h1>JOE <span>LIKE</span></h1>
+
+    <p class="subtitle">
+      L'expérience musicale JOE LIKE,
+      directement sur ton téléphone Android.
+    </p>
+
+    <section class="card">
+      <div class="version" id="version">Vérification de la version...</div>
+
+      <h2>Application officielle</h2>
+
+      <p>
+        Télécharge l'application JOE LIKE et profite
+        de la musique, des photos, des concerts
+        et de toutes les fonctionnalités.
+      </p>
+
+      <a
+        class="download disabled"
+        id="downloadBtn"
+        href="/downloads/joelike.apk"
+        download
+      >
+        Télécharger l'application
+      </a>
+
+      <p id="status">Vérification de la disponibilité...</p>
+    </section>
+
+    <p class="info">
+      Compatible avec Android.<br>
+      Après le téléchargement, ouvre le fichier APK
+      et autorise son installation si Android le demande.
+    </p>
+
+    <a class="back" href="/">← Retour au site JOE LIKE</a>
+
+    <footer>
+      © 2026 JOE LIKE — Tous droits réservés.
+    </footer>
+
+  </main>
+
+  <script>
+    const versionLabel = document.getElementById("version");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const statusLabel = document.getElementById("status");
+
+    async function loadVersion() {
+      try {
+        const response = await fetch("/version.json?t=" + Date.now(), {
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error("Version indisponible");
+        }
+
+        const data = await response.json();
+
+        versionLabel.textContent =
+          "Version " + (data.versionName || "disponible");
+
+        downloadBtn.href = "/downloads/joelike.apk";
+        downloadBtn.classList.remove("disabled");
+
+        statusLabel.textContent =
+          "La dernière version est prête au téléchargement.";
+
+      } catch (error) {
+        versionLabel.textContent = "Version indisponible";
+        statusLabel.textContent =
+          "Impossible de vérifier la version. Réessaie avec Internet.";
+      }
+    }
+
+    loadVersion();
+  </script>
+</body>
+</html>

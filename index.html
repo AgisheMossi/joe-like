@@ -181,39 +181,39 @@ body.hasmini{padding-bottom:calc(76px + 92px + env(safe-area-inset-bottom,0px))}
   <div class="hero" id="heroPlayer">
     <img class="portrait" data-p0 alt="Portrait de Joe Like">
     <h1>Joe<span>Like</span></h1>
-    <p style="margin-bottom:22px;max-width:30ch">Rumba congolaise, Afrobeat, Afro-pop et R&B.</p>
+    <p data-i="tag" style="margin-bottom:22px;max-width:30ch">Rumba congolaise, Afrobeat, Afro-pop et R&B.</p>
     <button class="btn" id="playBtn" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span id="playLbl">Écouter Joe Like</span></button>
   </div>
-  <div class="spiral" id="spiral"><div class="stage" id="stage"><h2>En images</h2><span class="hint">Fais défiler pour monter</span><span class="cnt" id="spCount">1 / 23</span></div></div>
+  <div class="spiral" id="spiral"><div class="stage" id="stage"><h2 data-i="gallery">En images</h2><span class="hint" data-i="scroll">Fais défiler pour monter</span><span class="cnt" id="spCount">1 / 23</span></div></div>
   <section id="nextConcert" hidden>
-    <h2>Prochain concert</h2>
+    <h2 data-i="next_concert">Prochain concert</h2>
     <div id="nextBox"></div>
-    <a class="btn" href="#concerts">Voir toutes les dates</a>
+    <a class="btn" href="#concerts" data-i="all_dates">Voir toutes les dates</a>
   </section>
   <section id="newsSec" hidden>
-    <h2>Actualités</h2>
+    <h2 data-i="news">Actualités</h2>
     <div id="newsList"></div>
   </section>
   <section style="padding-top:4px">
-    <h2>À écouter</h2>
+    <h2 data-i="listen_h">À écouter</h2>
     <div id="tracksHome"></div>
-    <a class="btn ghost" href="#musique" style="color:var(--text)">Tous les titres</a>
+    <a class="btn ghost" href="#musique" style="color:var(--text)" data-i="all_tracks">Tous les titres</a>
   </section>
   <section id="fansSec" hidden>
-    <h2>Reste connecté</h2>
-    <p class="lead" style="font-size:16px">Reçois les nouvelles sorties et les dates de concerts.</p>
-    <a class="btn" id="fansBtn" href="#" target="_blank" rel="noopener">Rejoindre la liste</a>
+    <h2 data-i="stay">Reste connecté</h2>
+    <p class="lead" data-i="stay_t" style="font-size:16px">Reçois les nouvelles sorties et les dates de concerts.</p>
+    <a class="btn" id="fansBtn" href="#" target="_blank" rel="noopener" data-i="join">Rejoindre la liste</a>
   </section>
 </main>
 
 <main id="musique" class="view">
   <section>
-    <h2>Musique</h2>
+    <h2 data-i="music_h">Musique</h2>
     <div id="tracks"></div>
-    <h2 style="margin-top:26px">Clips</h2>
-    <div class="yt" id="yt" role="button" tabindex="0" aria-label="Lire les clips de Joe Like sur YouTube"><img src="joe-like-5.jpg" alt=""><span class="pb"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>
-    <p class="msg">Les clips s’ouvrent depuis YouTube.</p>
-    <h2 style="margin-top:26px">Écouter partout</h2>
+    <h2 style="margin-top:26px" data-i="clips">Clips</h2>
+    <div class="yt" id="yt" role="button" tabindex="0" aria-label="Lire les clips de Joe Like sur YouTube" data-ia="yt_aria"><img src="joe-like-5.jpg" alt=""><span class="pb"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>
+    <p class="msg" data-i="clips_t">Les clips s’ouvrent depuis YouTube.</p>
+    <h2 style="margin-top:26px" data-i="everywhere">Écouter partout</h2>
     <div class="links">
       <a class="btn sm" href="https://open.spotify.com/artist/79iYQmZKVGRrPZSELgHJrq" target="_blank" rel="noopener"><svg class="ic"><use href="#i-sp"/></svg>Spotify</a><a class="btn sm" href="https://www.youtube.com/@JOELIKEofficial" target="_blank" rel="noopener"><svg class="ic"><use href="#i-yt"/></svg>YouTube</a><a class="btn sm" href="https://music.apple.com/fr/artist/joe-like/1748121013" target="_blank" rel="noopener"><svg class="ic"><use href="#i-am"/></svg>Apple Music</a>
     </div>
@@ -230,20 +230,20 @@ body.hasmini{padding-bottom:calc(76px + 92px + env(safe-area-inset-bottom,0px))}
 <main id="bio" class="view">
   <div class="hero" style="padding-bottom:26px"><img class="portrait" data-pt alt="Portrait de Joe Like" style="aspect-ratio:1/1;margin-bottom:-70px"><h1 style="font-size:56px">Joe<span style="display:inline;margin-left:10px">Like</span></h1></div>
   <section>
-    <h2>À propos</h2>
-    <p class="lead">Né un 24 mars à Goma, en République démocratique du Congo, Jonathan Lukambo, alias Joe Like, est un artiste aux multiples facettes. Bercé par les rythmes envoûtants de l’Afrique et les mélodies soul de l’Amérique, il développe très jeune une passion dévorante pour la musique.</p>
-    <p class="lead">Issu d’une famille profondément religieuse et mélomane, Joe baigne dans la musique dès l’enfance. Son père, pasteur, lui transmet sa passion de la guitare et lui apprend les accords et les techniques de jeu. Sa mère, choriste et diaconesse, lui insuffle le sens du rythme et de l’harmonie en l’emmenant chanter dans la chorale de l’église.</p>
-    <p class="lead">Ces influences ont façonné son identité artistique et son style unique, qui marie les sonorités traditionnelles de la rumba congolaise aux rythmes modernes de l’Afrobeat, de l’Afro-pop et du R&amp;B.</p>
-    <h2 style="margin-top:24px">Suivre Joe</h2>
+    <h2 data-i="about_h">À propos</h2>
+    <p class="lead" data-i="b1">Né un 24 mars à Goma, en République démocratique du Congo, Jonathan Lukambo, alias Joe Like, est un artiste aux multiples facettes. Bercé par les rythmes envoûtants de l’Afrique et les mélodies soul de l’Amérique, il développe très jeune une passion dévorante pour la musique.</p>
+    <p class="lead" data-i="b2">Issu d’une famille profondément religieuse et mélomane, Joe baigne dans la musique dès l’enfance. Son père, pasteur, lui transmet sa passion de la guitare et lui apprend les accords et les techniques de jeu. Sa mère, choriste et diaconesse, lui insuffle le sens du rythme et de l’harmonie en l’emmenant chanter dans la chorale de l’église.</p>
+    <p class="lead" data-i="b3">Ces influences ont façonné son identité artistique et son style unique, qui marie les sonorités traditionnelles de la rumba congolaise aux rythmes modernes de l’Afrobeat, de l’Afro-pop et du R&amp;B.</p>
+    <h2 style="margin-top:24px" data-i="follow">Suivre Joe</h2>
     <div class="links">
       <a class="btn sm" href="https://www.instagram.com/joelike_l" target="_blank" rel="noopener"><svg class="ic"><use href="#i-ig"/></svg>Instagram</a><a class="btn sm" href="https://share.google/oSrqOnNOQMqwa9AxG" target="_blank" rel="noopener"><svg class="ic"><use href="#i-tt"/></svg>TikTok</a><a class="btn sm" href="https://www.youtube.com/@JOELIKEofficial" target="_blank" rel="noopener"><svg class="ic"><use href="#i-yt"/></svg>YouTube</a><a class="btn sm" href="https://open.spotify.com/artist/79iYQmZKVGRrPZSELgHJrq" target="_blank" rel="noopener"><svg class="ic"><use href="#i-sp"/></svg>Spotify</a><a class="btn sm" href="https://music.apple.com/fr/artist/joe-like/1748121013" target="_blank" rel="noopener"><svg class="ic"><use href="#i-am"/></svg>Apple Music</a><a class="btn sm" href="https://www.facebook.com/share/1CabcaV1CG/" target="_blank" rel="noopener"><svg class="ic"><use href="#i-fb"/></svg>Facebook</a>
     </div>
     <div id="contactBox" hidden><h2 style="margin-top:24px">Contact</h2><div class="links" id="contactLinks"></div></div>
-    <h2 style="margin-top:24px">Le site sur ton téléphone</h2>
-    <div class="links"><button class="btn sm" id="instBtn">Installer l’application</button><button class="btn sm" id="shareBtn"><svg class="ic"><use href="#i-sh"/></svg>Partager le site</button></div>
+    <h2 style="margin-top:24px" data-i="site_phone">Le site sur ton téléphone</h2>
+    <div class="links"><button class="btn sm" id="instBtn" data-i="install">Installer l’application</button><button class="btn sm" id="shareBtn"><svg class="ic"><use href="#i-sh"/></svg><span data-i="share">Partager le site</span></button></div>
     <p class="msg" id="appMsg" role="status"></p>
-    <h2 style="margin-top:24px">Presse</h2>
-    <a class="btn ghost" href="presse.html" style="color:var(--text)">Dossier de presse</a>
+    <h2 style="margin-top:24px" data-i="press_h">Presse</h2>
+    <a class="btn ghost" href="presse.html" style="color:var(--text)" data-i="press_kit">Dossier de presse</a>
     <h2 style="margin-top:24px">Label</h2>
     <a class="btn ghost" href="https://www.instagram.com/lurhex_production" target="_blank" rel="noopener" style="color:var(--text)"><svg class="ic"><use href="#i-ig"/></svg>Lurhex Production</a>
   </section>
@@ -254,47 +254,48 @@ body.hasmini{padding-bottom:calc(76px + 92px + env(safe-area-inset-bottom,0px))}
 <button class="kebab" id="kebab" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
 <div class="scrim" id="scrim" hidden></div>
 <div class="menu" id="menu" hidden role="menu" aria-label="Menu">
-<button class="it" role="menuitem" id="mPara"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Paramètres</button>
+<button class="it" role="menuitem" id="mPara"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span data-i="settings">Paramètres</span></button>
 <hr>
-<a class="it" role="menuitem" href="presse.html"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Dossier de presse</a>
-<button class="it" role="menuitem" id="mNews" hidden><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/></svg>Actualités</button>
+<a class="it" role="menuitem" href="presse.html"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span data-i="press_kit">Dossier de presse</span></a>
+<button class="it" role="menuitem" id="mNews" hidden><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/></svg><span data-i="news">Actualités</span></button>
 <button class="it" role="menuitem" id="mContact"><svg viewBox="0 0 24 24"><use href="#i-ml"/></svg>Contact</button>
-<a class="it" role="menuitem" id="mFans" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/></svg>Rejoindre la liste de fans</a>
-<a class="it" role="menuitem" href="https://www.instagram.com/lurhex_production" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#i-ig"/></svg>Label : Lurhex Production</a>
+<a class="it" role="menuitem" id="mFans" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/></svg><span data-i="join_fans">Rejoindre la liste de fans</span></a>
+<a class="it" role="menuitem" href="https://www.instagram.com/lurhex_production" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#i-ig"/></svg><span data-i="label_menu">Label : Lurhex Production</span></a>
 <hr>
-<button class="it" role="menuitem" id="mShare"><svg viewBox="0 0 24 24"><use href="#i-sh"/></svg>Partager le site</button>
-<button class="it" role="menuitem" id="mInstall"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 8v6M9.500 11.500L12 14l2.500-2.500"/></svg>Installer l’application</button>
+<button class="it" role="menuitem" id="mShare"><svg viewBox="0 0 24 24"><use href="#i-sh"/></svg><span data-i="share">Partager le site</span></button>
+<button class="it" role="menuitem" id="mInstall"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 8v6M9.500 11.500L12 14l2.500-2.500"/></svg><span data-i="install">Installer l’application</span></button>
 <hr>
-<button class="it" role="menuitem" id="mInfo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Mentions et confidentialité</button>
+<button class="it" role="menuitem" id="mInfo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span data-i="legal">Mentions et confidentialité</span></button>
 </div>
-<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT"><div class="shin"><div class="shh"><h2 id="shT"></h2><button id="shX" aria-label="Fermer">×</button></div><div id="shB"></div></div></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT"><div class="shin"><div class="shh"><h2 id="shT"></h2><button id="shX" aria-label="Fermer" data-ia="close">×</button></div><div id="shB"></div></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
-<div id="lb" class="lb" hidden role="dialog" aria-modal="true" aria-label="Photo en grand"><img id="lbImg" alt="Joe Like"><div class="lbbar"><a class="btn" id="lbDl" download>Télécharger</a><button class="btn ghost" id="lbClose">Fermer</button></div><p class="lbmsg" id="lbMsg" role="status"></p></div>
+<div id="lb" class="lb" hidden role="dialog" aria-modal="true" aria-label="Photo en grand"><img id="lbImg" alt="Joe Like"><div class="lbbar"><a class="btn" id="lbDl" download data-i="download">Télécharger</a><button class="btn ghost" id="lbClose" data-i="close_b">Fermer</button></div><p class="lbmsg" id="lbMsg" role="status"></p></div>
 <div class="np" id="np" hidden role="dialog" aria-modal="true" aria-label="Lecteur">
-<div class="npbar"><button id="npClose" aria-label="Fermer le lecteur"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button><span>En lecture</span><span id="npCount" style="min-width:44px;text-align:right"></span></div>
+<div class="npbar"><button id="npClose" aria-label="Fermer le lecteur" data-ia="close_player"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button><span data-i="now_playing">En lecture</span><span id="npCount" style="min-width:44px;text-align:right"></span></div>
 <div class="npcov" id="npCov"><img id="npImg" src="joe-like-5.jpg" alt="Joe Like" draggable="false"><span class="npnum" id="npNum">01</span></div>
-<p class="nphint">Fais glisser la photo pour changer de titre</p>
+<p class="nphint" data-i="swipe_hint">Fais glisser la photo pour changer de titre</p>
 <div class="nplyr" id="npLyrBox" hidden></div>
 <div class="npinfo"><b id="npT"></b><span id="npA"></span></div>
 <button class="btn ghost sm" id="npLyr" hidden style="color:#fff;margin-top:6px">Paroles</button>
-<input type="range" id="npSeek" min="0" max="1000" value="0" aria-label="Position dans le titre">
+<input type="range" id="npSeek" min="0" max="1000" value="0" aria-label="Position dans le titre" data-ia="seek">
 <div class="nptime"><span id="npCur">0:00</span><span id="npDur">0:00</span></div>
-<div class="npctl"><button id="npPrev" aria-label="Titre précédent"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-<button class="main" id="npPlay" aria-label="Lecture ou pause"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
-<button id="npNext" aria-label="Titre suivant"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>
+<div class="npctl"><button id="npPrev" aria-label="Titre précédent" data-ia="prev"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+<button class="main" id="npPlay" aria-label="Lecture ou pause" data-ia="playpause"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+<button id="npNext" aria-label="Titre suivant" data-ia="next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>
 </div>
-<div class="mini" id="mini" aria-label="Lecteur"><div class="row"><div class="open" id="miniOpen" role="button" tabindex="0" aria-label="Ouvrir le lecteur"><img id="miniImg" src="joe-like-5.jpg" alt=""><div class="t"><b id="miniT"></b><span id="miniA"></span></div></div>
-<button id="mPrev" aria-label="Titre précédent"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-<button class="main" id="mPlay" aria-label="Lecture ou pause"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
-<button id="mNext" aria-label="Titre suivant"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>
-<input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position dans le titre"></div>
-<nav aria-label="Navigation principale"><div class="in">
-  <a class="tab on" href="#accueil" data-v="accueil"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>Accueil</a>
-  <a class="tab" href="#musique" data-v="musique"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Musique</a>
+<div class="mini" id="mini" aria-label="Lecteur"><div class="row"><div class="open" id="miniOpen" role="button" tabindex="0" aria-label="Ouvrir le lecteur" data-ia="open_player"><img id="miniImg" src="joe-like-5.jpg" alt=""><div class="t"><b id="miniT"></b><span id="miniA"></span></div></div>
+<button id="mPrev" aria-label="Titre précédent" data-ia="prev"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+<button class="main" id="mPlay" aria-label="Lecture ou pause" data-ia="playpause"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+<button id="mNext" aria-label="Titre suivant" data-ia="next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>
+<input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position dans le titre" data-ia="seek"></div>
+<nav aria-label="Navigation principale" data-ia="nav_aria"><div class="in">
+  <a class="tab on" href="#accueil" data-v="accueil"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg><span data-i="nav_home">Accueil</span></a>
+  <a class="tab" href="#musique" data-v="musique"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span data-i="nav_music">Musique</span></a>
   <a class="tab" href="#concerts" data-v="concerts"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Concerts</a>
-  <a class="tab" href="#bio" data-v="bio"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>À propos</a>
+  <a class="tab" href="#bio" data-v="bio"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg><span data-i="nav_about">À propos</span></a>
 </div></nav>
 
+<script src="lang.js"></script>
 <script src="config.js"></script>
 <script>
 var views=["accueil","musique","concerts","bio"];
@@ -312,14 +313,17 @@ au.preload="none";
 function fmt(s){return Math.floor(s/60)+":"+("0"+Math.floor(s%60)).slice(-2)}
 var PL='<svg class="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 function cv(i){return TRACKS[i].c||"joe-like-5.jpg"}
-function card(i){var x=TRACKS[i];return '<div class="card trk" data-i="'+i+'"><div class="cover"><img src="'+cv(i)+'" alt=""></div><div class="grow"><b>'+x.t+'</b><span>'+x.a+'</span></div><span class="dur">'+fmt(x.d)+'</span><button class="pb" aria-label="Écouter '+x.t+'">'+PL+'</button></div>'}
-document.getElementById("tracks").innerHTML=TRACKS.map(function(x,i){return card(i)}).join("");
-document.getElementById("tracksHome").innerHTML=[0,1,2].map(card).join("");
+function card(i){var x=TRACKS[i];return '<div class="card trk" data-i="'+i+'"><div class="cover"><img src="'+cv(i)+'" alt=""></div><div class="grow"><b>'+x.t+'</b><span>'+x.a+'</span></div><span class="dur">'+fmt(x.d)+'</span><button class="pb" aria-label="'+t("listen_x","Écouter ")+x.t+'">'+PL+'</button></div>'}
+function renderTracks(){
+  document.getElementById("tracks").innerHTML=TRACKS.map(function(x,i){return card(i)}).join("");
+  document.getElementById("tracksHome").innerHTML=[0,1,2].map(card).join("");
+}
+renderTracks();
 function ui(){npui();
   var pl=!au.paused;
   document.querySelectorAll(".trk").forEach(function(c){var on=+c.dataset.i===ti;c.classList.toggle("on",on);c.classList.toggle("playing",on&&pl)});
   mini.classList.toggle("playing",pl);hero.classList.toggle("playing",pl);
-  lbl.textContent=pl?"Pause":"Écouter Joe Like";
+  lbl.textContent=pl?t("pause","Pause"):t("listen","Écouter Joe Like");
   if(ti>=0){mini.classList.add("on");document.body.classList.add("hasmini");document.getElementById("miniImg").src=cv(ti);document.getElementById("miniT").textContent=TRACKS[ti].t;document.getElementById("miniA").textContent=TRACKS[ti].a}
 }
 function play(i){
@@ -351,7 +355,7 @@ function npui(){
   np.classList.toggle("playing",!au.paused);tick();
 }
 var lyrFor=-1;
-function showLyr(on){g("npLyrBox").hidden=!on;cov.hidden=on;document.querySelector(".nphint").hidden=on;g("npLyr").textContent=on?"Voir la photo":"Paroles"}
+function showLyr(on){g("npLyrBox").hidden=!on;cov.hidden=on;document.querySelector(".nphint").hidden=on;g("npLyr").textContent=on?t("see_photo","Voir la photo"):t("lyrics","Paroles")}
 g("npLyr").addEventListener("click",function(){showLyr(g("npLyrBox").hidden)});
 function tick(){
   var d=au.duration;
@@ -425,7 +429,8 @@ lb.addEventListener("click",function(e){if(e.target===lb)closeLb()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!lb.hidden)closeLb()});
 
 
-var MOIS=["janv.","fév.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+var MOIS=["janv.","fév.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],MOIS_EN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function mon(i){return LANG==="en"?MOIS_EN[i]:MOIS[i]}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 var now=new Date(),today=now.getFullYear()+"-"+("0"+(now.getMonth()+1)).slice(-2)+"-"+("0"+now.getDate()).slice(-2);
 var UP=CONCERTS.filter(function(c){return c.date>=today}).sort(function(a,b){return a.date<b.date?-1:1});
@@ -433,18 +438,19 @@ function ics(c){
   var d=c.date.replace(/-/g,""),s,e;
   if(c.time){var h=c.time.split(":"),hh=("0"+h[0]).slice(-2),mm=(h[1]||"00").slice(0,2),eh=+h[0]+2;s="DTSTART:"+d+"T"+hh+mm+"00";e="DTEND:"+d+"T"+(eh>=24?"2359":("0"+eh).slice(-2)+mm)+(eh>=24?"":"00")}
   else{s="DTSTART;VALUE=DATE:"+d;e="DTEND;VALUE=DATE:"+d}
-  var t=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Joe Like//FR","BEGIN:VEVENT","UID:"+d+"-"+c.city.replace(/\W/g,"")+"@joe-like.web.app","DTSTAMP:"+today.replace(/-/g,"")+"T000000Z",s,e,"SUMMARY:Joe Like en concert à "+c.city,"LOCATION:"+c.venue+", "+c.city,"END:VEVENT","END:VCALENDAR"].join("\r\n");
+  var t=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Joe Like//FR","BEGIN:VEVENT","UID:"+d+"-"+c.city.replace(/\W/g,"")+"@joe-like.web.app","DTSTAMP:"+today.replace(/-/g,"")+"T000000Z",s,e,"SUMMARY:"+t("ics","Joe Like en concert à ")+c.city,"LOCATION:"+c.venue+", "+c.city,"END:VEVENT","END:VCALENDAR"].join("\r\n");
   return "data:text/calendar;charset=utf-8,"+encodeURIComponent(t);
 }
 function cc(c,cal){
   var p=c.date.split("-");
-  return '<div class="card"><div class="date"><b>'+p[2]+'</b><span>'+MOIS[+p[1]-1]+'</span></div><div class="grow"><b>'+esc(c.city)+'</b><span>'+esc(c.venue)+(c.time?" · "+esc(c.time):"")+'</span>'+(cal?'<a class="cal" href="'+ics(c)+'" download="concert-joe-like.ics">Ajouter au calendrier</a>':'')+'</div>'+(c.full?'<span class="sold">Complet</span>':(c.url?'<a class="btn sm" href="'+esc(c.url)+'" target="_blank" rel="noopener">Billets</a>':''))+'</div>';
+  return '<div class="card"><div class="date"><b>'+p[2]+'</b><span>'+mon(+p[1]-1)+'</span></div><div class="grow"><b>'+esc(c.city)+'</b><span>'+esc(c.venue)+(c.time?" · "+esc(c.time):"")+'</span>'+(cal?'<a class="cal" href="'+ics(c)+'" download="concert-joe-like.ics">'+t("cal","Ajouter au calendrier")+'</a>':'')+'</div>'+(c.full?'<span class="sold">'+t("sold","Complet")+'</span>':(c.url?'<a class="btn sm" href="'+esc(c.url)+'" target="_blank" rel="noopener">'+t("tickets","Billets")+'</a>':''))+'</div>';
 }
-(function(){
+function renderConcerts(){
   var box=document.getElementById("concertList");
   if(UP.length){box.innerHTML=UP.map(function(c){return cc(c,true)}).join("");document.getElementById("nextBox").innerHTML=cc(UP[0],false);document.getElementById("nextConcert").hidden=false}
-  else{box.innerHTML='<p class="lead" style="font-size:16px">Aucune date annoncée pour le moment. Suis Joe sur Instagram pour connaître les prochains concerts.</p><a class="btn" href="https://www.instagram.com/joelike_l" target="_blank" rel="noopener"><svg class="ic"><use href="#i-ig"/></svg>Instagram</a>'}
-})();
+  else{box.innerHTML='<p class="lead" style="font-size:16px">'+t("no_dates","Aucune date annoncée pour le moment. Suis Joe sur Instagram pour connaître les prochains concerts.")+'</p><a class="btn" href="https://www.instagram.com/joelike_l" target="_blank" rel="noopener"><svg class="ic"><use href="#i-ig"/></svg>Instagram</a>'}
+}
+renderConcerts();
 (function(){
   var h="";
   if(CONTACT.whatsapp)h+='<a class="btn sm" href="https://wa.me/'+CONTACT.whatsapp.replace(/\D/g,"")+'" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg>WhatsApp</a>';
@@ -466,31 +472,32 @@ if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||naviga
 function toast(t){var e=g("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},2600)}
 function shareSite(){
   var u=location.origin+"/";
-  if(navigator.share){navigator.share({title:"Joe Like",text:"Découvre la musique de Joe Like",url:u}).catch(function(){})}
-  else if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){toast("Lien copié")}).catch(function(){toast(u)})}
+  if(navigator.share){navigator.share({title:"Joe Like",text:t("share_txt","Découvre la musique de Joe Like"),url:u}).catch(function(){})}
+  else if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){toast(t("copied","Lien copié"))}).catch(function(){toast(u)})}
   else{toast(u)}
 }
 function installApp(){
   if(dp){dp.prompt();dp=null;return}
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  openSheet("Installer l’application",'<p>'+(ios?"Touche le bouton Partager de Safari, puis « Sur l’écran d’accueil ».":"Touche les trois points ⋮ du navigateur, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».")+'</p><p>Le site s’ouvrira ensuite en plein écran, comme une application.</p>');
+  openSheet(t("install_t","Installer l’application"),'<p>'+(ios?t("install_ios","Touche le bouton Partager de Safari, puis « Sur l’écran d’accueil »."):t("install_and","Touche les trois points ⋮ du navigateur, puis « Installer l’application » ou « Ajouter à l’écran d’accueil »."))+'</p><p>'+t("install_p2","Le site s’ouvrira ensuite en plein écran, comme une application.")+'</p>');
 }
 g("instBtn").addEventListener("click",installApp);
 g("shareBtn").addEventListener("click",shareSite);
-(function(){
+function renderNews(){
   var N=(typeof NEWS!=="undefined"?NEWS:[]).slice().sort(function(a,b){return a.date<b.date?1:-1}).slice(0,5);
   if(!N.length)return;
   g("newsList").innerHTML=N.map(function(n){
     var p=n.date.split("-");
-    var inner=(n.img?'<div class="cover"><img src="'+esc(n.img)+'" alt=""></div>':'')+'<div class="grow"><span style="display:block">'+(+p[2])+" "+MOIS[+p[1]-1]+" "+p[0]+'</span><b>'+esc(n.title)+'</b>'+(n.text?'<span>'+esc(n.text)+'</span>':'')+'</div>';
+    var inner=(n.img?'<div class="cover"><img src="'+esc(n.img)+'" alt=""></div>':'')+'<div class="grow"><span style="display:block">'+(+p[2])+" "+mon(+p[1]-1)+" "+p[0]+'</span><b>'+esc(n.title)+'</b>'+(n.text?'<span>'+esc(n.text)+'</span>':'')+'</div>';
     return n.url?'<a class="card" style="color:inherit;text-decoration:none" href="'+esc(n.url)+'" target="_blank" rel="noopener">'+inner+'</a>':'<div class="card">'+inner+'</div>';
   }).join("");
   g("newsSec").hidden=false;g("mNews").hidden=false;
-})();
+}
+renderNews();
 (function(){
   var u="";
   if(typeof FANS_URL==="string"&&FANS_URL)u=FANS_URL;
-  else if(CONTACT.email)u="mailto:"+CONTACT.email+"?subject="+encodeURIComponent("Inscription à la liste de Joe Like")+"&body="+encodeURIComponent("Bonjour, je veux recevoir les nouvelles de Joe Like.");
+  else if(CONTACT.email)u="mailto:"+CONTACT.email+"?subject="+encodeURIComponent(t("fan_sub","Inscription à la liste de Joe Like"))+"&body="+encodeURIComponent(t("fan_body","Bonjour, je veux recevoir les nouvelles de Joe Like."));
   if(!u)return;
   var b=g("fansBtn");b.href=u;
   if(u.indexOf("mailto:")===0)b.removeAttribute("target");
@@ -499,9 +506,9 @@ g("shareBtn").addEventListener("click",shareSite);
   if(u.indexOf("mailto:")===0)g("mFans").removeAttribute("target");
 })();
 /* ===== Menu 3 points, paramètres ===== */
-var SET={theme:"auto",chain:true};
+var SET={theme:"auto",chain:true,lang:LANG};
 try{var sv=JSON.parse(localStorage.getItem("joelike_settings")||"{}");if(sv.theme)SET.theme=sv.theme;if(typeof sv.chain==="boolean")SET.chain=sv.chain}catch(e){}
-function saveSet(){try{localStorage.setItem("joelike_settings",JSON.stringify(SET))}catch(e){}}
+function saveSet(){SET.lang=LANG;try{localStorage.setItem("joelike_settings",JSON.stringify(SET))}catch(e){}}
 function applyTheme(){var r=document.documentElement;if(SET.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",SET.theme)}
 applyTheme();
 function openSheet(title,html){g("shT").textContent=title;g("shB").innerHTML=html;g("sheet").hidden=false;document.body.style.overflow="hidden";g("shX").focus()}
@@ -514,13 +521,24 @@ g("shX").addEventListener("click",closeSheet);
 g("sheet").addEventListener("click",function(e){if(e.target===g("sheet"))closeSheet()});
 document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(!g("sheet").hidden)closeSheet();else if(!g("menu").hidden)closeMenu()});
 function th(v,l){return '<button data-th="'+v+'" aria-pressed="'+(SET.theme===v)+'">'+l+'</button>'}
-g("mPara").addEventListener("click",function(){
-  closeMenu();
-  openSheet("Paramètres",'<div class="row2"><div><b>Thème</b><small>Apparence du site</small></div><div class="seg" role="group" aria-label="Thème">'+th("auto","Auto")+th("light","Clair")+th("dark","Sombre")+'</div></div><div class="row2"><div><b>Enchaîner les titres</b><small>Lance le titre suivant automatiquement</small></div><button class="sw" id="swChain" role="switch" aria-checked="'+SET.chain+'" aria-label="Enchaîner les titres"></button></div><p class="msg" style="margin-top:14px">Tes choix sont gardés sur ce téléphone. Version du site : 5.</p>');
-});
+function lg(v,l){return '<button data-lg="'+v+'" aria-pressed="'+(LANG===v)+'">'+l+'</button>'}
+function openSettings(){
+  openSheet(t("set_h","Paramètres"),
+   '<div class="row2"><div><b>'+t("theme","Thème")+'</b><small>'+t("theme_s","Apparence du site")+'</small></div><div class="seg" role="group">'+th("auto",t("t_auto","Auto"))+th("light",t("t_light","Clair"))+th("dark",t("t_dark","Sombre"))+'</div></div>'
+  +'<div class="row2"><div><b>'+t("lang_h","Langue")+'</b><small>Language</small></div><div class="seg" role="group">'+lg("fr","Français")+lg("en","English")+'</div></div>'
+  +'<div class="row2"><div><b>'+t("chain","Enchaîner les titres")+'</b><small>'+t("chain_s","Lance le titre suivant automatiquement")+'</small></div><button class="sw" id="swChain" role="switch" aria-checked="'+SET.chain+'" aria-label="'+t("chain","Enchaîner les titres")+'"></button></div>'
+  +'<p class="msg" style="margin-top:14px">'+t("set_note","Tes choix sont gardés sur ce téléphone. Version du site : 6.")+'</p>');
+}
+function applyAll(){
+  applyLang();renderTracks();renderConcerts();renderNews();ui();
+  showLyr(!g("npLyrBox").hidden);
+}
+g("mPara").addEventListener("click",function(){closeMenu();openSettings()});
 g("shB").addEventListener("click",function(e){
   var b=e.target.closest&&e.target.closest("[data-th]");
   if(b){SET.theme=b.dataset.th;saveSet();applyTheme();g("shB").querySelectorAll("[data-th]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});return}
+  var l=e.target.closest&&e.target.closest("[data-lg]");
+  if(l){LANG=l.dataset.lg;saveSet();applyAll();openSettings();return}
   var w=e.target.closest&&e.target.closest("#swChain");
   if(w){SET.chain=!SET.chain;saveSet();w.setAttribute("aria-checked",SET.chain)}
 });
@@ -529,35 +547,18 @@ g("mContact").addEventListener("click",function(){
   var h="";
   if(CONTACT.whatsapp)h+='<a class="btn sm" href="https://wa.me/'+CONTACT.whatsapp.replace(/\D/g,"")+'" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg>WhatsApp</a>';
   if(CONTACT.email)h+='<a class="btn sm" href="mailto:'+esc(CONTACT.email)+'"><svg class="ic"><use href="#i-ml"/></svg>E-mail</a>';
-  h+='<a class="btn sm" href="https://www.instagram.com/joelike_l" target="_blank" rel="noopener"><svg class="ic"><use href="#i-ig"/></svg>Instagram de Joe</a><a class="btn sm" href="https://www.instagram.com/lurhex_production" target="_blank" rel="noopener"><svg class="ic"><use href="#i-ig"/></svg>Label</a>';
-  openSheet("Contact",'<p>Réservations, presse, collaborations :</p><div class="links">'+h+'</div>');
+  h+='<a class="btn sm" href="https://www.instagram.com/joelike_l" target="_blank" rel="noopener"><svg class="ic"><use href="#i-ig"/></svg>'+t("ig_joe","Instagram de Joe")+'</a><a class="btn sm" href="https://www.instagram.com/lurhex_production" target="_blank" rel="noopener"><svg class="ic"><use href="#i-ig"/></svg>'+t("label_b","Label")+'</a>';
+  openSheet(t("contact_h","Contact"),'<p>'+t("contact_p","Réservations, presse, collaborations :")+'</p><div class="links">'+h+'</div>');
 });
 g("mInfo").addEventListener("click",function(){
   closeMenu();
-  openSheet("Mentions et confidentialité",'<p><b>Droits d’auteur.</b> Les titres, photos et textes de ce site appartiennent à Joe Like et à ses ayants droit. Toute reproduction sans autorisation est interdite.</p><p><b>Données personnelles.</b> Ce site n’a ni compte, ni formulaire, ni outil de suivi. Tes préférences (thème, lecture) restent sur ton téléphone. Les polices viennent de Google Fonts, et les clips de YouTube uniquement si tu touches la vignette.</p><p><b>Hébergement.</b> Firebase Hosting (Google).</p><p class="msg">© 2026 Joe Like</p>');
+  openSheet(t("legal_h","Mentions et confidentialité"),'<p>'+t("legal_1","<b>Droits d’auteur.</b> Les titres, photos et textes de ce site appartiennent à Joe Like et à ses ayants droit. Toute reproduction sans autorisation est interdite.")+'</p><p>'+t("legal_2","<b>Données personnelles.</b> Ce site n’a ni compte, ni formulaire, ni outil de suivi. Tes préférences (thème, lecture) restent sur ton téléphone. Les polices viennent de Google Fonts, et les clips de YouTube uniquement si tu touches la vignette.")+'</p><p>'+t("legal_3","<b>Hébergement.</b> Firebase Hosting (Google).")+'</p><p class="msg">© 2026 Joe Like</p>');
 });
 g("mShare").addEventListener("click",function(){closeMenu();shareSite()});
 g("mInstall").addEventListener("click",function(){closeMenu();installApp()});
 g("mNews").addEventListener("click",function(){closeMenu();location.hash="#accueil";setTimeout(function(){g("newsSec").scrollIntoView({behavior:"smooth"})},80)});
 if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone){g("mInstall").hidden=true}
+applyAll();
 </script>
-
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", async () => {
-    try {
-      const registration = await navigator.serviceWorker.register(
-        "/service-worker.js"
-      );
-
-      console.log("JOE LIKE : Service Worker activé", registration);
-
-    } catch (error) {
-      console.error("Erreur d'enregistrement :", error);
-    }
-  });
-}
-</script>
-
 </body>
 </html>

@@ -1,6 +1,17 @@
 {
   "hosting": {
     "public": ".",
-    "ignore": ["firebase.json", "**/.*", "README.md", ".github/**"]
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "README.md",
+      ".github/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/",
+        "destination": "/download.html"
+      }
+    ]
   }
 }

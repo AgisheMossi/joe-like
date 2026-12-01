@@ -50,7 +50,3 @@ var CONTACT={whatsapp:"",email:""};
    Si tu laisses vide mais que l'e-mail ci-dessus est rempli, le bouton ouvrira un e-mail. */
 var FANS_URL="";
 
-/* ---------- NOTIFICATIONS (nouveau titre, concert...) ----------
-   Colle ici l'App ID de ton compte OneSignal (voir les étapes données avec le site).
-   Laisse vide pour ne pas afficher le bouton « Activer les notifications ». */
-var ONESIGNAL_APP_ID="";

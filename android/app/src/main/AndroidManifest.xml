@@ -1,3 +1,4 @@
+
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
@@ -7,6 +8,8 @@
         android:allowBackup="true"
         android:usesCleartextTraffic="false"
         android:label="JOE LIKE"
+        android:icon="@drawable/ic_joelike"
+        android:roundIcon="@drawable/ic_joelike"
         android:theme="@style/AppTheme">
 
         <activity

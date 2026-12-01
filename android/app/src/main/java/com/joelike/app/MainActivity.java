@@ -1,4 +1,3 @@
-
 package com.joelike.app;
 
 import android.app.Activity;

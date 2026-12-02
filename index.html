@@ -334,8 +334,41 @@ function play(i){
   ui();
 }
 function step(d){play(ti<0?0:(ti+d+TRACKS.length)%TRACKS.length)}
-au.addEventListener("play",ui);au.addEventListener("pause",ui);
-au.addEventListener("ended",function(){if(SET.chain&&ti<TRACKS.length-1){play(ti+1)}else{ui()}});
+
+function androidAudioPlay(){
+   try{
+     if(window.JoeLikeAndroid&&typeof window.JoeLikeAndroid.onAudioPlay==="function"){
+       window.JoeLikeAndroid.onAudioPlay();
+     }
+   }catch(e){}
+}
+
+function androidAudioPause(){
+   try{
+     if(window.JoeLikeAndroid&&typeof window.JoeLikeAndroid.onAudioPause==="function"){
+       window.JoeLikeAndroid.onAudioPause();
+     }
+   }catch(e){}
+}
+
+au.addEventListener("play",function(){
+   androidAudioPlay();
+   ui();
+});
+
+au.addEventListener("pause",function(){
+   androidAudioPause();
+   ui();
+});
+
+au.addEventListener("ended",function(){
+   if(SET.chain&&ti<TRACKS.length-1){
+     play(ti+1);
+   }else{
+     androidAudioPause();
+     ui();
+   }
+});
 au.addEventListener("timeupdate",tick);au.addEventListener("loadedmetadata",tick);
 seek.addEventListener("input",function(){seek.dragging=true;if(au.duration)au.currentTime=seek.value/1000*au.duration});
 seek.addEventListener("change",function(){seek.dragging=false});

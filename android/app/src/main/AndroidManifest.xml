@@ -19,7 +19,7 @@
         android:allowBackup="true"
         android:usesCleartextTraffic="false"
         android:label="JOE LIKE"
-        android:icon="@drawable/icon_512"
+        android:icon="@drawable/photo_01"
         android:theme="@style/AppTheme">
 
         <!-- Canal utilisé pour les notifications reçues en arrière-plan -->

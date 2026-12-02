@@ -11,8 +11,8 @@ android {
         minSdk 23
         targetSdk 35
 
-        versionCode 6
-        versionName '1.5'
+        versionCode 7
+        versionName '1.6'
     }
 
     signingConfigs {
@@ -100,9 +100,72 @@ tasks.register('prepareJoeLikeAssets') {
 
         html = html.replace(oldTracks, newTracks)
 
+        // Ajouter le mode hors connexion uniquement à l'application Android
+        def offlineEnhancement = '''
+<style id="joelike-offline-style">
+#joelikeOfflineNotice {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 99999;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+    background: #B42318;
+    color: #FFFFFF;
+    text-align: center;
+    font: 700 13px Arial, sans-serif;
+    box-shadow: 0 2px 10px rgba(0,0,0,.2);
+    pointer-events: none;
+}
+#joelikeOfflineNotice.visible {
+    display: block;
+}
+</style>
+
+<div id="joelikeOfflineNotice" role="status" aria-live="polite">
+    Hors connexion — certaines fonctionnalités nécessitent Internet.
+</div>
+
+<script id="joelike-offline-manager">
+(function () {
+    var notice = document.getElementById("joelikeOfflineNotice");
+
+    function updateConnectionStatus() {
+        if (!notice) return;
+
+        if (navigator.onLine) {
+            notice.classList.remove("visible");
+        } else {
+            notice.classList.add("visible");
+        }
+    }
+
+    // Empêcher l'ancien script de rediriger l'application Android
+    // vers une page hors connexion non intégrée à l'APK.
+    window.addEventListener("offline", function (event) {
+        event.stopImmediatePropagation();
+        updateConnectionStatus();
+    }, true);
+
+    window.addEventListener("online", function () {
+        updateConnectionStatus();
+    });
+
+    updateConnectionStatus();
+})();
+</script>
+'''
+
+        if (!html.contains('</body>')) {
+            throw new GradleException('Balise </body> introuvable dans index.html')
+        }
+
+        html = html.replace('</body>', offlineEnhancement + '\n</body>')
+
         htmlFile.write(html, 'UTF-8')
 
-        println 'JOE LIKE : interface locale préparée avec succès.'
+        println 'JOE LIKE 1.6 : interface locale et mode hors connexion préparés.'
     }
 }
 

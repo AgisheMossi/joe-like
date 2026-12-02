@@ -8,9 +8,7 @@
   <title>Hors connexion | Joe Like</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -74,11 +72,8 @@
 </head>
 
 <body>
-
   <div class="container">
-
     <div class="logo">JOE LIKE</div>
-
     <div class="icon">📡</div>
 
     <h1>Vous êtes hors connexion</h1>
@@ -96,15 +91,12 @@
     <div id="status">
       En attente de connexion Internet...
     </div>
-
   </div>
 
   <script>
     const params = new URLSearchParams(window.location.search);
-
     let returnPage = params.get("from");
 
-    // Autoriser uniquement les deux pages de JOE LIKE
     if (
       returnPage !== "index.html" &&
       returnPage !== "download.html"
@@ -125,7 +117,6 @@
       }
     }
 
-    // Retour automatique lorsque la connexion revient
     window.addEventListener("online", function () {
       document.getElementById("status").textContent =
         "Connexion rétablie. Retour à JOE LIKE...";
@@ -133,12 +124,10 @@
       window.location.replace("/" + returnPage);
     });
 
-    // Mise à jour du message si Internet est coupé
     window.addEventListener("offline", function () {
       document.getElementById("status").textContent =
         "Connexion Internet interrompue.";
     });
   </script>
-
 </body>
 </html>

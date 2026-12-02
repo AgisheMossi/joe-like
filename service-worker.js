@@ -1,7 +1,7 @@
+
 const CACHE_NAME = "joe-like-offline-v2";
 const OFFLINE_PAGE = "/offline.html";
 
-// Installation : mettre la page hors connexion en cache
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -10,7 +10,6 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// Activation : supprimer les anciens caches JOE LIKE
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -27,14 +26,12 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Activation immédiate sur demande
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SKIP_WAITING") {
     self.skipWaiting();
   }
 });
 
-// Navigation : Internet prioritaire, page hors connexion en secours
 self.addEventListener("fetch", (event) => {
   if (event.request.mode !== "navigate") return;
 

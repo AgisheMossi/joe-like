@@ -27,6 +27,7 @@ import android.webkit.WebViewClient;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebResourceRequest;
+import android.webkit.JavascriptInterface;
 
 import org.json.JSONObject;
 
@@ -129,6 +130,12 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
 
+        // Liaison entre le lecteur HTML et Android.
+        webView.addJavascriptInterface(
+            new AudioBridge(),
+            "JoeLikeAndroid"
+        );
+
         if (Build.VERSION.SDK_INT >=
             Build.VERSION_CODES.LOLLIPOP) {
 
@@ -170,6 +177,51 @@ public class MainActivity extends Activity {
         root.addView(webView);
 
         webView.loadUrl(SITE_URL);
+    }
+
+    /**
+     * Pont JavaScript vers le service audio Android.
+     */
+    private class AudioBridge {
+
+        @JavascriptInterface
+        public void onAudioPlay() {
+            runOnUiThread(() -> {
+                Intent intent = new Intent(
+                    MainActivity.this,
+                    BackgroundPlaybackService.class
+                );
+
+                intent.setAction(
+                    BackgroundPlaybackService.ACTION_START
+                );
+
+                if (Build.VERSION.SDK_INT >=
+                    Build.VERSION_CODES.O) {
+
+                    startForegroundService(intent);
+
+                } else {
+                    startService(intent);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void onAudioPause() {
+            runOnUiThread(() -> {
+                Intent intent = new Intent(
+                    MainActivity.this,
+                    BackgroundPlaybackService.class
+                );
+
+                intent.setAction(
+                    BackgroundPlaybackService.ACTION_STOP
+                );
+
+                startService(intent);
+            });
+        }
     }
 
     private boolean handleNavigation(

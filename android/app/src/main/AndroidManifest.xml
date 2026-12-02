@@ -32,6 +32,13 @@
 
         </activity>
 
+
+<service
+    android:name=".BackgroundPlaybackService"
+    android:exported="false"
+    android:foregroundServiceType="mediaPlayback" />
+
+
     </application>
 
 </manifest>

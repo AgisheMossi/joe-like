@@ -3,20 +3,25 @@ package com.joelike.app;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.os.Bundle;
-import android.os.Build;
-import android.os.Handler;
-import android.os.Looper;
+import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebChromeClient;
@@ -32,84 +37,78 @@ import java.io.InputStreamReader;
 
 public class MainActivity extends Activity {
 
-    // L'interface de l'application est maintenant embarquée dans l'APK.
     private static final String SITE_URL =
         "file:///android_asset/joelike/index.html";
 
-    // Le contrôle des mises à jour reste en ligne.
     private static final String VERSION_URL =
         "https://joe-like.web.app/version.json";
 
     private static final String SITE_WEB =
         "https://joe-like.web.app/";
 
-    private static final long DELAI_MISE_A_JOUR =
-        5L * 24 * 60 * 60 * 1000;
+    private static final String PREFS =
+        "joelike_update_settings";
 
-    private static final String PREFS = "joelike_update_settings";
-    private static final String KEY_FIRST_SEEN = "update_first_seen";
-    private static final String KEY_TARGET_VERSION = "update_target_version";
-    private static final String KEY_APK_URL = "update_apk_url";
+    private static final String KEY_DOWNLOAD_ID =
+        "joelike_download_id";
+
+    private static final String KEY_TARGET_VERSION =
+        "joelike_target_version";
+
+    private static final String KEY_APK_URL =
+        "joelike_apk_url";
 
     private WebView webView;
     private FrameLayout root;
     private SharedPreferences preferences;
-    private boolean locked = false;
 
-    private final Handler handler =
-        new Handler(Looper.getMainLooper());
+    private DownloadManager downloadManager;
+
+    private boolean receiverRegistered = false;
+    private boolean installIntentLaunched = false;
+    private boolean waitingForInstallPermission = false;
+
+    private final BroadcastReceiver downloadReceiver =
+        new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+
+                long completedId = intent.getLongExtra(
+                    DownloadManager.EXTRA_DOWNLOAD_ID,
+                    -1
+                );
+
+                long savedId = preferences.getLong(
+                    KEY_DOWNLOAD_ID,
+                    -1
+                );
+
+                if (completedId == savedId) {
+                    checkDownloadedFile();
+                }
+            }
+        };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        preferences = getSharedPreferences(PREFS, MODE_PRIVATE);
+        preferences = getSharedPreferences(
+            PREFS,
+            MODE_PRIVATE
+        );
+
+        downloadManager = (DownloadManager)
+            getSystemService(DOWNLOAD_SERVICE);
 
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.rgb(11, 31, 75));
         setContentView(root);
 
-        int installedVersion = getInstalledVersion();
-        int pendingVersion =
-            preferences.getInt(KEY_TARGET_VERSION, 0);
-
-        if (pendingVersion > 0 &&
-            installedVersion >= pendingVersion) {
-            clearPendingUpdate();
-        } else if (pendingVersion <= 0) {
-            clearPendingUpdate();
-        }
-
-        long firstSeen =
-            preferences.getLong(KEY_FIRST_SEEN, 0);
-
-        if (firstSeen > 0 &&
-            System.currentTimeMillis() - firstSeen >=
-                DELAI_MISE_A_JOUR) {
-            showUpdateLock();
-        } else {
-            createWebView();
-        }
+        createWebView();
+        registerDownloadReceiver();
 
         checkForUpdates();
-    }
-
-    private int getInstalledVersion() {
-        try {
-            android.content.pm.PackageInfo info =
-                getPackageManager().getPackageInfo(
-                    getPackageName(), 0
-                );
-
-            if (Build.VERSION.SDK_INT >= 28) {
-                return (int) info.getLongVersionCode();
-            }
-
-            return info.versionCode;
-
-        } catch (Exception e) {
-            return 0;
-        }
     }
 
     private void createWebView() {
@@ -132,6 +131,7 @@ public class MainActivity extends Activity {
 
         if (Build.VERSION.SDK_INT >=
             Build.VERSION_CODES.LOLLIPOP) {
+
             settings.setMixedContentMode(
                 WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
             );
@@ -144,8 +144,8 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(
                 WebView view,
-                WebResourceRequest request) {
-
+                WebResourceRequest request
+            ) {
                 return handleNavigation(
                     view,
                     request.getUrl()
@@ -155,8 +155,8 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(
                 WebView view,
-                String url) {
-
+                String url
+            ) {
                 return handleNavigation(
                     view,
                     Uri.parse(url)
@@ -169,7 +169,6 @@ public class MainActivity extends Activity {
         root.removeAllViews();
         root.addView(webView);
 
-        // Chargement de la copie locale de l'application.
         webView.loadUrl(SITE_URL);
     }
 
@@ -186,11 +185,8 @@ public class MainActivity extends Activity {
         String host = uri.getHost();
         String path = uri.getPath();
 
-        // Les fichiers de l'interface embarquée restent locaux.
         if ("file".equalsIgnoreCase(scheme)) {
 
-            // La page presse n'est pas embarquée :
-            // elle s'ouvre depuis le site web.
             if (path != null &&
                 path.endsWith("/presse.html")) {
 
@@ -206,7 +202,6 @@ public class MainActivity extends Activity {
             return true;
         }
 
-        // Les pages du site officiel restent dans l'application.
         if ("https".equalsIgnoreCase(scheme) ||
             "http".equalsIgnoreCase(scheme)) {
 
@@ -217,19 +212,38 @@ public class MainActivity extends Activity {
             }
         }
 
-        // Les autres liens s'ouvrent à l'extérieur :
-        // réseaux sociaux, e-mail, téléphone, etc.
         try {
             Intent intent = new Intent(
                 Intent.ACTION_VIEW,
                 uri
             );
+
             startActivity(intent);
+
         } catch (Exception e) {
-            // Aucun navigateur ou application compatible.
+            // Aucun navigateur compatible.
         }
 
         return true;
+    }
+
+    private void registerDownloadReceiver() {
+
+        IntentFilter filter = new IntentFilter(
+            DownloadManager.ACTION_DOWNLOAD_COMPLETE
+        );
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(
+                downloadReceiver,
+                filter,
+                Context.RECEIVER_EXPORTED
+            );
+        } else {
+            registerReceiver(downloadReceiver, filter);
+        }
+
+        receiverRegistered = true;
     }
 
     private void checkForUpdates() {
@@ -245,8 +259,8 @@ public class MainActivity extends Activity {
                     (HttpURLConnection) url.openConnection();
 
                 connection.setRequestMethod("GET");
-                connection.setConnectTimeout(10000);
-                connection.setReadTimeout(10000);
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(15000);
                 connection.setUseCaches(false);
                 connection.connect();
 
@@ -261,8 +275,7 @@ public class MainActivity extends Activity {
                         )
                     );
 
-                StringBuilder response =
-                    new StringBuilder();
+                StringBuilder response = new StringBuilder();
 
                 String line;
 
@@ -284,15 +297,15 @@ public class MainActivity extends Activity {
                 int installedVersion =
                     getInstalledVersion();
 
-                handler.post(() -> processUpdate(
+                runOnUiThread(() -> processUpdate(
                     serverVersion,
                     installedVersion,
                     apkUrl
                 ));
 
             } catch (Exception e) {
-                // En cas de coupure Internet,
-                // conserver le délai enregistré.
+                // Une connexion indisponible n'empêche
+                // pas l'application de fonctionner.
             } finally {
                 if (connection != null) {
                     connection.disconnect();
@@ -302,198 +315,340 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    private int getInstalledVersion() {
+
+        try {
+            android.content.pm.PackageInfo info =
+                getPackageManager().getPackageInfo(
+                    getPackageName(),
+                    0
+                );
+
+            if (Build.VERSION.SDK_INT >= 28) {
+                return (int) info.getLongVersionCode();
+            }
+
+            return info.versionCode;
+
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
     private void processUpdate(
         int serverVersion,
         int installedVersion,
         String apkUrl
     ) {
 
-        int pendingVersion =
-            preferences.getInt(KEY_TARGET_VERSION, 0);
+        if (serverVersion <= installedVersion) {
 
-        long firstSeen =
-            preferences.getLong(KEY_FIRST_SEEN, 0);
-
-        if (pendingVersion > 0 &&
-            installedVersion >= pendingVersion) {
-
-            clearPendingUpdate();
-            pendingVersion = 0;
-            firstSeen = 0;
+            clearUpdateData();
+            return;
         }
 
-        if (serverVersion > installedVersion) {
+        Uri parsedUrl = Uri.parse(apkUrl);
 
-            if (pendingVersion == 0) {
-
-                preferences.edit()
-                    .putLong(
-                        KEY_FIRST_SEEN,
-                        System.currentTimeMillis()
-                    )
-                    .putInt(
-                        KEY_TARGET_VERSION,
-                        serverVersion
-                    )
-                    .putString(
-                        KEY_APK_URL,
-                        apkUrl
-                    )
-                    .apply();
-
-                firstSeen =
-                    preferences.getLong(KEY_FIRST_SEEN, 0);
-
-            } else {
-
-                preferences.edit()
-                    .putString(KEY_APK_URL, apkUrl)
-                    .apply();
-            }
-
-            long elapsed =
-                System.currentTimeMillis() - firstSeen;
-
-            if (elapsed >= DELAI_MISE_A_JOUR) {
-                showUpdateLock();
-            } else if (!locked) {
-                showUpdateDialog(serverVersion, apkUrl);
-            }
+        if (!"https".equalsIgnoreCase(
+            parsedUrl.getScheme()
+        )) {
+            return;
         }
+
+        preferences.edit()
+            .putInt(KEY_TARGET_VERSION, serverVersion)
+            .putString(KEY_APK_URL, apkUrl)
+            .apply();
+
+        startOrResumeDownload(apkUrl, serverVersion);
     }
 
-    private void showUpdateDialog(
-        int version,
-        String apkUrl
+    private void startOrResumeDownload(
+        String apkUrl,
+        int version
     ) {
 
-        if (isFinishing() || locked) {
-            return;
-        }
-
-        new AlertDialog.Builder(this)
-            .setTitle("Nouvelle version disponible")
-            .setMessage(
-                "La version " + version +
-                " de JOE LIKE est disponible.\n\n" +
-                "Tu peux continuer à utiliser l'application " +
-                "pendant 5 jours avant la mise à jour obligatoire."
-            )
-            .setCancelable(false)
-            .setPositiveButton(
-                "Mettre à jour",
-                (dialog, which) -> openDownload(apkUrl)
-            )
-            .setNegativeButton(
-                "Plus tard",
-                (dialog, which) -> dialog.dismiss()
-            )
-            .show();
-    }
-
-    private void showUpdateLock() {
-
-        if (locked) {
-            return;
-        }
-
-        locked = true;
-
-        if (webView != null) {
-            webView.stopLoading();
-            webView.destroy();
-            webView = null;
-        }
-
-        root.removeAllViews();
-        root.setBackgroundColor(Color.rgb(11, 31, 75));
-
-        LinearLayout page = new LinearLayout(this);
-        page.setOrientation(LinearLayout.VERTICAL);
-        page.setGravity(Gravity.CENTER);
-        page.setPadding(32, 32, 32, 32);
-
-        TextView title = new TextView(this);
-        title.setText("JOE LIKE");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(30);
-        title.setGravity(Gravity.CENTER);
-        title.setTypeface(null, 1);
-
-        TextView message = new TextView(this);
-        message.setText(
-            "MISE À JOUR OBLIGATOIRE\n\n" +
-            "Le délai de 5 jours est terminé.\n\n" +
-            "Pour continuer à écouter la musique et " +
-            "utiliser toutes les fonctionnalités, " +
-            "installe la nouvelle version de JOE LIKE."
+        long savedId = preferences.getLong(
+            KEY_DOWNLOAD_ID,
+            -1
         );
-        message.setTextColor(Color.WHITE);
-        message.setTextSize(17);
-        message.setGravity(Gravity.CENTER);
-        message.setPadding(0, 30, 0, 30);
 
-        Button download = new Button(this);
-        download.setText("TÉLÉCHARGER LA MISE À JOUR");
+        if (savedId != -1) {
 
-        download.setOnClickListener(v -> {
-            String apkUrl = preferences.getString(
-                KEY_APK_URL,
-                "https://github.com/AgisheMossi/joe-like/releases/latest/download/app-release.apk"
-            );
+            int status = getDownloadStatus(savedId);
 
-            openDownload(apkUrl);
-        });
+            if (status == DownloadManager.STATUS_PENDING ||
+                status == DownloadManager.STATUS_RUNNING ||
+                status == DownloadManager.STATUS_PAUSED) {
+                return;
+            }
 
-        Button retry = new Button(this);
-        retry.setText("VÉRIFIER À NOUVEAU");
-        retry.setOnClickListener(v -> checkForUpdates());
+            if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                checkDownloadedFile();
+                return;
+            }
 
-        page.addView(title);
-        page.addView(message);
-        page.addView(download);
-        page.addView(retry);
-
-        root.addView(page);
-    }
-
-    private void openDownload(String apkUrl) {
+            downloadManager.remove(savedId);
+        }
 
         try {
-            Intent intent = new Intent(
-                Intent.ACTION_VIEW,
-                Uri.parse(apkUrl)
+            DownloadManager.Request request =
+                new DownloadManager.Request(
+                    Uri.parse(apkUrl)
+                );
+
+            request.setTitle("Mise à jour JOE LIKE");
+            request.setDescription(
+                "Téléchargement automatique de la version " +
+                version
             );
 
-            startActivity(intent);
+            request.setMimeType(
+                "application/vnd.android.package-archive"
+            );
+
+            request.setNotificationVisibility(
+                DownloadManager.Request
+                    .VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+            );
+
+            request.setAllowedOverMetered(true);
+            request.setAllowedOverRoaming(false);
+
+            request.setDestinationInExternalFilesDir(
+                this,
+                Environment.DIRECTORY_DOWNLOADS,
+                "joelike-update.apk"
+            );
+
+            long downloadId =
+                downloadManager.enqueue(request);
+
+            preferences.edit()
+                .putLong(KEY_DOWNLOAD_ID, downloadId)
+                .apply();
+
+            Toast.makeText(
+                this,
+                "Téléchargement de la mise à jour en cours…",
+                Toast.LENGTH_LONG
+            ).show();
 
         } catch (Exception e) {
 
-            new AlertDialog.Builder(this)
-                .setTitle("Téléchargement impossible")
-                .setMessage(
-                    "Vérifie ta connexion Internet et réessaie."
-                )
-                .setPositiveButton("OK", null)
-                .show();
+            Toast.makeText(
+                this,
+                "Impossible de télécharger la mise à jour.",
+                Toast.LENGTH_LONG
+            ).show();
         }
     }
 
-    private void clearPendingUpdate() {
+    private int getDownloadStatus(long downloadId) {
+
+        try {
+            DownloadManager.Query query =
+                new DownloadManager.Query();
+
+            query.setFilterById(downloadId);
+
+            android.database.Cursor cursor =
+                downloadManager.query(query);
+
+            if (cursor != null) {
+
+                try {
+                    if (cursor.moveToFirst()) {
+                        return cursor.getInt(
+                            cursor.getColumnIndexOrThrow(
+                                DownloadManager.COLUMN_STATUS
+                            )
+                        );
+                    }
+                } finally {
+                    cursor.close();
+                }
+            }
+
+        } catch (Exception e) {
+            // Téléchargement introuvable.
+        }
+
+        return -1;
+    }
+
+    private void checkDownloadedFile() {
+
+        long downloadId = preferences.getLong(
+            KEY_DOWNLOAD_ID,
+            -1
+        );
+
+        if (downloadId == -1) {
+            return;
+        }
+
+        int status = getDownloadStatus(downloadId);
+
+        if (status == DownloadManager.STATUS_SUCCESSFUL) {
+            installDownloadedApk();
+        } else if (status == DownloadManager.STATUS_FAILED) {
+
+            downloadManager.remove(downloadId);
+
+            preferences.edit()
+                .remove(KEY_DOWNLOAD_ID)
+                .apply();
+
+            Toast.makeText(
+                this,
+                "Le téléchargement a échoué. Réessaie.",
+                Toast.LENGTH_LONG
+            ).show();
+        }
+    }
+
+    private void installDownloadedApk() {
+
+        if (installIntentLaunched) {
+            return;
+        }
+
+        long downloadId = preferences.getLong(
+            KEY_DOWNLOAD_ID,
+            -1
+        );
+
+        if (downloadId == -1) {
+            return;
+        }
+
+        Uri apkUri =
+            downloadManager.getUriForDownloadedFile(downloadId);
+
+        if (apkUri == null) {
+            return;
+        }
+
+        if (Build.VERSION.SDK_INT >= 26 &&
+            !getPackageManager().canRequestPackageInstalls()) {
+
+            waitingForInstallPermission = true;
+
+            new AlertDialog.Builder(this)
+                .setTitle("Autoriser l'installation")
+                .setMessage(
+                    "Pour installer la nouvelle version de JOE LIKE, " +
+                    "autorise cette application à installer des APK."
+                )
+                .setCancelable(false)
+                .setPositiveButton(
+                    "Continuer",
+                    (dialog, which) -> {
+                        try {
+                            Intent settingsIntent = new Intent(
+                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:" + getPackageName())
+                            );
+
+                            startActivity(settingsIntent);
+
+                        } catch (Exception e) {
+                            waitingForInstallPermission = false;
+                        }
+                    }
+                )
+                .setNegativeButton(
+                    "Plus tard",
+                    (dialog, which) -> {
+                        waitingForInstallPermission = false;
+                    }
+                )
+                .show();
+
+            return;
+        }
+
+        try {
+            Intent installIntent = new Intent(
+                Intent.ACTION_VIEW
+            );
+
+            installIntent.setDataAndType(
+                apkUri,
+                "application/vnd.android.package-archive"
+            );
+
+            installIntent.addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK |
+                Intent.FLAG_GRANT_READ_URI_PERMISSION
+            );
+
+            installIntentLaunched = true;
+            startActivity(installIntent);
+
+        } catch (Exception e) {
+
+            installIntentLaunched = false;
+
+            Toast.makeText(
+                this,
+                "Impossible d'ouvrir l'installation.",
+                Toast.LENGTH_LONG
+            ).show();
+        }
+    }
+
+    private void clearUpdateData() {
+
+        long downloadId = preferences.getLong(
+            KEY_DOWNLOAD_ID,
+            -1
+        );
+
+        if (downloadId != -1) {
+            downloadManager.remove(downloadId);
+        }
 
         preferences.edit()
-            .remove(KEY_FIRST_SEEN)
+            .remove(KEY_DOWNLOAD_ID)
             .remove(KEY_TARGET_VERSION)
             .remove(KEY_APK_URL)
             .apply();
     }
 
     @Override
-    public void onBackPressed() {
+    protected void onResume() {
+        super.onResume();
 
-        if (locked) {
-            return;
+        if (waitingForInstallPermission) {
+
+            waitingForInstallPermission = false;
+
+            if (Build.VERSION.SDK_INT >= 26 &&
+                getPackageManager().canRequestPackageInstalls()) {
+
+                installDownloadedApk();
+            }
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+
+        if (receiverRegistered) {
+            try {
+                unregisterReceiver(downloadReceiver);
+            } catch (Exception e) {
+                // Déjà désenregistré.
+            }
+        }
+
+        super.onDestroy();
+    }
+
+    @Override
+    public void onBackPressed() {
 
         if (webView != null && webView.canGoBack()) {
             webView.goBack();

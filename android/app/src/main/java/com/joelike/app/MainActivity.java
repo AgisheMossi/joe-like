@@ -1,13 +1,18 @@
+
 package com.joelike.app;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DownloadManager;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -23,6 +28,8 @@ import android.webkit.WebResourceRequest;
 import android.webkit.JavascriptInterface;
 import android.widget.FrameLayout;
 import android.widget.Toast;
+
+import com.google.firebase.messaging.FirebaseMessaging;
 
 import org.json.JSONObject;
 
@@ -53,6 +60,17 @@ public class MainActivity extends Activity {
 
     private static final String KEY_APK_URL =
         "joelike_apk_url";
+
+    private static final int REQUEST_NOTIFICATION_PERMISSION = 701;
+
+    private static final String NOTIFICATION_PREFS =
+        "joelike_notification_settings";
+
+    private static final String KEY_NOTIFICATION_ASKED =
+        "notification_permission_asked";
+
+    private static final String NOTIFICATION_CHANNEL_ID =
+        "joelike_updates";
 
     private WebView webView;
     private FrameLayout root;
@@ -96,8 +114,74 @@ public class MainActivity extends Activity {
         setContentView(root);
 
         createWebView();
+        createNotificationChannel();
+        requestNotificationPermissionIfNeeded();
+        subscribeToNotifications();
         registerDownloadReceiver();
         checkForUpdates();
+    }
+
+    private void createNotificationChannel() {
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+
+            NotificationChannel channel = new NotificationChannel(
+                NOTIFICATION_CHANNEL_ID,
+                "Actualités JOE LIKE",
+                NotificationManager.IMPORTANCE_DEFAULT
+            );
+
+            channel.setDescription(
+                "Nouvelles chansons, photos, concerts et mises à jour"
+            );
+
+            NotificationManager manager =
+                getSystemService(NotificationManager.class);
+
+            if (manager != null) {
+                manager.createNotificationChannel(channel);
+            }
+        }
+    }
+
+    private void requestNotificationPermissionIfNeeded() {
+
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+
+            SharedPreferences notificationPrefs =
+                getSharedPreferences(NOTIFICATION_PREFS, MODE_PRIVATE);
+
+            boolean alreadyAsked = notificationPrefs.getBoolean(
+                KEY_NOTIFICATION_ASKED, false
+            );
+
+            if (!alreadyAsked) {
+
+                notificationPrefs.edit()
+                    .putBoolean(KEY_NOTIFICATION_ASKED, true)
+                    .apply();
+
+                requestPermissions(
+                    new String[]{
+                        Manifest.permission.POST_NOTIFICATIONS
+                    },
+                    REQUEST_NOTIFICATION_PERMISSION
+                );
+            }
+        }
+    }
+
+    private void subscribeToNotifications() {
+
+        FirebaseMessaging.getInstance()
+            .subscribeToTopic("joelike_all")
+            .addOnCompleteListener(task -> {
+                if (!task.isSuccessful()) {
+                    // Un nouvel essai sera effectué au prochain démarrage.
+                }
+            });
     }
 
     private void createWebView() {

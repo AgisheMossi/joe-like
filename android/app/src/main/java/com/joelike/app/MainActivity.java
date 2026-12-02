@@ -1,3 +1,4 @@
+
 package com.joelike.app;
 
 import android.app.Activity;
@@ -31,9 +32,19 @@ import java.io.InputStreamReader;
 
 public class MainActivity extends Activity {
 
-    private static final String SITE_URL = "https://joe-like.web.app/index.html";
-    private static final String VERSION_URL = "https://joe-like.web.app/version.json";
-    private static final long DELAI_MISE_A_JOUR = 5L * 24 * 60 * 60 * 1000;
+    // L'interface de l'application est maintenant embarquée dans l'APK.
+    private static final String SITE_URL =
+        "file:///android_asset/joelike/index.html";
+
+    // Le contrôle des mises à jour reste en ligne.
+    private static final String VERSION_URL =
+        "https://joe-like.web.app/version.json";
+
+    private static final String SITE_WEB =
+        "https://joe-like.web.app/";
+
+    private static final long DELAI_MISE_A_JOUR =
+        5L * 24 * 60 * 60 * 1000;
 
     private static final String PREFS = "joelike_update_settings";
     private static final String KEY_FIRST_SEEN = "update_first_seen";
@@ -45,7 +56,8 @@ public class MainActivity extends Activity {
     private SharedPreferences preferences;
     private boolean locked = false;
 
-    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Handler handler =
+        new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,22 +69,23 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(Color.rgb(11, 31, 75));
         setContentView(root);
 
-        // CORRECTION : vérifier d'abord si la version demandée
-        // est déjà installée avant d'afficher le verrouillage.
         int installedVersion = getInstalledVersion();
-        int pendingVersion = preferences.getInt(KEY_TARGET_VERSION, 0);
+        int pendingVersion =
+            preferences.getInt(KEY_TARGET_VERSION, 0);
 
-        if (pendingVersion > 0 && installedVersion >= pendingVersion) {
+        if (pendingVersion > 0 &&
+            installedVersion >= pendingVersion) {
             clearPendingUpdate();
         } else if (pendingVersion <= 0) {
             clearPendingUpdate();
         }
 
-        long firstSeen = preferences.getLong(KEY_FIRST_SEEN, 0);
+        long firstSeen =
+            preferences.getLong(KEY_FIRST_SEEN, 0);
 
         if (firstSeen > 0 &&
-            System.currentTimeMillis() - firstSeen >= DELAI_MISE_A_JOUR) {
-
+            System.currentTimeMillis() - firstSeen >=
+                DELAI_MISE_A_JOUR) {
             showUpdateLock();
         } else {
             createWebView();
@@ -84,7 +97,9 @@ public class MainActivity extends Activity {
     private int getInstalledVersion() {
         try {
             android.content.pm.PackageInfo info =
-                getPackageManager().getPackageInfo(getPackageName(), 0);
+                getPackageManager().getPackageInfo(
+                    getPackageName(), 0
+                );
 
             if (Build.VERSION.SDK_INT >= 28) {
                 return (int) info.getLongVersionCode();
@@ -102,6 +117,7 @@ public class MainActivity extends Activity {
         webView = new WebView(this);
 
         WebSettings settings = webView.getSettings();
+
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
@@ -111,8 +127,11 @@ public class MainActivity extends Activity {
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setAllowFileAccess(true);
+        settings.setAllowContentAccess(true);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        if (Build.VERSION.SDK_INT >=
+            Build.VERSION_CODES.LOLLIPOP) {
             settings.setMixedContentMode(
                 WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
             );
@@ -124,19 +143,24 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean shouldOverrideUrlLoading(
-                WebView view, WebResourceRequest request) {
+                WebView view,
+                WebResourceRequest request) {
 
-                Uri uri = request.getUrl();
-                String host = uri.getHost();
+                return handleNavigation(
+                    view,
+                    request.getUrl()
+                );
+            }
 
-                if (host != null &&
-                    (host.equals("joe-like.web.app") ||
-                     host.endsWith(".joe-like.web.app"))) {
-                    return false;
-                }
+            @Override
+            public boolean shouldOverrideUrlLoading(
+                WebView view,
+                String url) {
 
-                startActivity(new Intent(Intent.ACTION_VIEW, uri));
-                return true;
+                return handleNavigation(
+                    view,
+                    Uri.parse(url)
+                );
             }
         });
 
@@ -145,7 +169,67 @@ public class MainActivity extends Activity {
         root.removeAllViews();
         root.addView(webView);
 
+        // Chargement de la copie locale de l'application.
         webView.loadUrl(SITE_URL);
+    }
+
+    private boolean handleNavigation(
+        WebView view,
+        Uri uri
+    ) {
+
+        if (uri == null) {
+            return true;
+        }
+
+        String scheme = uri.getScheme();
+        String host = uri.getHost();
+        String path = uri.getPath();
+
+        // Les fichiers de l'interface embarquée restent locaux.
+        if ("file".equalsIgnoreCase(scheme)) {
+
+            // La page presse n'est pas embarquée :
+            // elle s'ouvre depuis le site web.
+            if (path != null &&
+                path.endsWith("/presse.html")) {
+
+                view.loadUrl(SITE_WEB + "presse.html");
+                return true;
+            }
+
+            if (path != null &&
+                path.startsWith("/android_asset/joelike/")) {
+                return false;
+            }
+
+            return true;
+        }
+
+        // Les pages du site officiel restent dans l'application.
+        if ("https".equalsIgnoreCase(scheme) ||
+            "http".equalsIgnoreCase(scheme)) {
+
+            if (host != null &&
+                (host.equals("joe-like.web.app") ||
+                 host.endsWith(".joe-like.web.app"))) {
+                return false;
+            }
+        }
+
+        // Les autres liens s'ouvrent à l'extérieur :
+        // réseaux sociaux, e-mail, téléphone, etc.
+        try {
+            Intent intent = new Intent(
+                Intent.ACTION_VIEW,
+                uri
+            );
+            startActivity(intent);
+        } catch (Exception e) {
+            // Aucun navigateur ou application compatible.
+        }
+
+        return true;
     }
 
     private void checkForUpdates() {
@@ -156,7 +240,10 @@ public class MainActivity extends Activity {
 
             try {
                 URL url = new URL(VERSION_URL);
-                connection = (HttpURLConnection) url.openConnection();
+
+                connection =
+                    (HttpURLConnection) url.openConnection();
+
                 connection.setRequestMethod("GET");
                 connection.setConnectTimeout(10000);
                 connection.setReadTimeout(10000);
@@ -167,11 +254,16 @@ public class MainActivity extends Activity {
                     return;
                 }
 
-                BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(connection.getInputStream())
-                );
+                BufferedReader reader =
+                    new BufferedReader(
+                        new InputStreamReader(
+                            connection.getInputStream()
+                        )
+                    );
 
-                StringBuilder response = new StringBuilder();
+                StringBuilder response =
+                    new StringBuilder();
+
                 String line;
 
                 while ((line = reader.readLine()) != null) {
@@ -180,12 +272,17 @@ public class MainActivity extends Activity {
 
                 reader.close();
 
-                JSONObject data = new JSONObject(response.toString());
+                JSONObject data =
+                    new JSONObject(response.toString());
 
-                int serverVersion = data.getInt("versionCode");
-                String apkUrl = data.getString("apkUrl");
+                int serverVersion =
+                    data.getInt("versionCode");
 
-                int installedVersion = getInstalledVersion();
+                String apkUrl =
+                    data.getString("apkUrl");
+
+                int installedVersion =
+                    getInstalledVersion();
 
                 handler.post(() -> processUpdate(
                     serverVersion,
@@ -194,7 +291,8 @@ public class MainActivity extends Activity {
                 ));
 
             } catch (Exception e) {
-                // En cas de coupure Internet, conserver le délai enregistré.
+                // En cas de coupure Internet,
+                // conserver le délai enregistré.
             } finally {
                 if (connection != null) {
                     connection.disconnect();
@@ -207,12 +305,18 @@ public class MainActivity extends Activity {
     private void processUpdate(
         int serverVersion,
         int installedVersion,
-        String apkUrl) {
+        String apkUrl
+    ) {
 
-        int pendingVersion = preferences.getInt(KEY_TARGET_VERSION, 0);
-        long firstSeen = preferences.getLong(KEY_FIRST_SEEN, 0);
+        int pendingVersion =
+            preferences.getInt(KEY_TARGET_VERSION, 0);
 
-        if (pendingVersion > 0 && installedVersion >= pendingVersion) {
+        long firstSeen =
+            preferences.getLong(KEY_FIRST_SEEN, 0);
+
+        if (pendingVersion > 0 &&
+            installedVersion >= pendingVersion) {
+
             clearPendingUpdate();
             pendingVersion = 0;
             firstSeen = 0;
@@ -221,21 +325,34 @@ public class MainActivity extends Activity {
         if (serverVersion > installedVersion) {
 
             if (pendingVersion == 0) {
+
                 preferences.edit()
-                    .putLong(KEY_FIRST_SEEN, System.currentTimeMillis())
-                    .putInt(KEY_TARGET_VERSION, serverVersion)
-                    .putString(KEY_APK_URL, apkUrl)
+                    .putLong(
+                        KEY_FIRST_SEEN,
+                        System.currentTimeMillis()
+                    )
+                    .putInt(
+                        KEY_TARGET_VERSION,
+                        serverVersion
+                    )
+                    .putString(
+                        KEY_APK_URL,
+                        apkUrl
+                    )
                     .apply();
 
-                firstSeen = preferences.getLong(KEY_FIRST_SEEN, 0);
+                firstSeen =
+                    preferences.getLong(KEY_FIRST_SEEN, 0);
 
             } else {
+
                 preferences.edit()
                     .putString(KEY_APK_URL, apkUrl)
                     .apply();
             }
 
-            long elapsed = System.currentTimeMillis() - firstSeen;
+            long elapsed =
+                System.currentTimeMillis() - firstSeen;
 
             if (elapsed >= DELAI_MISE_A_JOUR) {
                 showUpdateLock();
@@ -245,7 +362,10 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void showUpdateDialog(int version, String apkUrl) {
+    private void showUpdateDialog(
+        int version,
+        String apkUrl
+    ) {
 
         if (isFinishing() || locked) {
             return;
@@ -260,12 +380,14 @@ public class MainActivity extends Activity {
                 "pendant 5 jours avant la mise à jour obligatoire."
             )
             .setCancelable(false)
-            .setPositiveButton("Mettre à jour", (dialog, which) -> {
-                openDownload(apkUrl);
-            })
-            .setNegativeButton("Plus tard", (dialog, which) -> {
-                dialog.dismiss();
-            })
+            .setPositiveButton(
+                "Mettre à jour",
+                (dialog, which) -> openDownload(apkUrl)
+            )
+            .setNegativeButton(
+                "Plus tard",
+                (dialog, which) -> dialog.dismiss()
+            )
             .show();
     }
 
@@ -313,11 +435,13 @@ public class MainActivity extends Activity {
 
         Button download = new Button(this);
         download.setText("TÉLÉCHARGER LA MISE À JOUR");
+
         download.setOnClickListener(v -> {
             String apkUrl = preferences.getString(
                 KEY_APK_URL,
                 "https://github.com/AgisheMossi/joe-like/releases/latest/download/app-release.apk"
             );
+
             openDownload(apkUrl);
         });
 
@@ -340,18 +464,23 @@ public class MainActivity extends Activity {
                 Intent.ACTION_VIEW,
                 Uri.parse(apkUrl)
             );
+
             startActivity(intent);
 
         } catch (Exception e) {
+
             new AlertDialog.Builder(this)
                 .setTitle("Téléchargement impossible")
-                .setMessage("Vérifie ta connexion Internet et réessaie.")
+                .setMessage(
+                    "Vérifie ta connexion Internet et réessaie."
+                )
                 .setPositiveButton("OK", null)
                 .show();
         }
     }
 
     private void clearPendingUpdate() {
+
         preferences.edit()
             .remove(KEY_FIRST_SEEN)
             .remove(KEY_TARGET_VERSION)
@@ -361,6 +490,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+
         if (locked) {
             return;
         }

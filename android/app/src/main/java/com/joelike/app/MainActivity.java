@@ -1,4 +1,3 @@
-
 package com.joelike.app;
 
 import android.app.Activity;
@@ -16,7 +15,6 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -58,6 +56,17 @@ public class MainActivity extends Activity {
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.rgb(11, 31, 75));
         setContentView(root);
+
+        // CORRECTION : vérifier d'abord si la version demandée
+        // est déjà installée avant d'afficher le verrouillage.
+        int installedVersion = getInstalledVersion();
+        int pendingVersion = preferences.getInt(KEY_TARGET_VERSION, 0);
+
+        if (pendingVersion > 0 && installedVersion >= pendingVersion) {
+            clearPendingUpdate();
+        } else if (pendingVersion <= 0) {
+            clearPendingUpdate();
+        }
 
         long firstSeen = preferences.getLong(KEY_FIRST_SEEN, 0);
 

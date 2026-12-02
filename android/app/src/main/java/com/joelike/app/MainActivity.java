@@ -1,3 +1,4 @@
+
 package com.joelike.app;
 
 import android.app.Activity;
@@ -32,7 +33,7 @@ import java.io.InputStreamReader;
 
 public class MainActivity extends Activity {
 
-    private static final String SITE_URL = "https://joe-like.web.app/application/index.html";
+    private static final String SITE_URL = "https://joe-like.web.app/index.html";
     private static final String VERSION_URL = "https://joe-like.web.app/version.json";
     private static final long DELAI_MISE_A_JOUR = 5L * 24 * 60 * 60 * 1000;
 

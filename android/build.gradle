@@ -1,38 +1,3 @@
 plugins {
-    id 'com.android.application'
-}
-
-android {
-    namespace 'com.joelike.app'
-    compileSdk 35
-
-    defaultConfig {
-        applicationId 'com.joelike.app'
-        minSdk 23
-        targetSdk 35
-
-        versionCode 4
-        versionName '1.3'
-    }
-
-    signingConfigs {
-        release {
-            storeFile file(System.getenv('JOELIKE_KEYSTORE_PATH'))
-            storePassword System.getenv('JOELIKE_KEYSTORE_PASSWORD')
-            keyAlias System.getenv('JOELIKE_KEY_ALIAS')
-            keyPassword System.getenv('JOELIKE_KEY_PASSWORD')
-        }
-    }
-
-    buildTypes {
-        release {
-            signingConfig signingConfigs.release
-            minifyEnabled false
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
+id 'com.android.application' version '8.7.3' apply false
 }

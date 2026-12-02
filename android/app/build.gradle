@@ -37,3 +37,77 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
+// Préparation de l'interface locale de l'application
+tasks.register('prepareJoeLikeAssets') {
+    doLast {
+        def webRoot = rootProject.projectDir.parentFile
+        def assetsDir = file("$projectDir/src/main/assets/joelike")
+
+        delete assetsDir
+        assetsDir.mkdirs()
+
+        // Copier la page principale
+        copy {
+            from new File(webRoot, 'index.html')
+            into assetsDir
+        }
+
+        // Copier le système de langues
+        copy {
+            from new File(webRoot, 'lang.js')
+            into assetsDir
+        }
+
+        // Copier les images utilisées par l'application
+        copy {
+            from new File(webRoot, 'joe-like-5.jpg')
+            into assetsDir
+        }
+
+        (1..24).each { number ->
+            def filename = String.format('photo-%02d.jpg', number)
+            def source = new File(webRoot, filename)
+
+            if (!source.exists()) {
+                throw new GradleException("Image manquante : $filename")
+            }
+
+            copy {
+                from source
+                into assetsDir
+            }
+        }
+
+        // Adapter la copie Android sans modifier le site web
+        def htmlFile = new File(assetsDir, 'index.html')
+        def html = htmlFile.getText('UTF-8')
+
+        def oldConfig = '<script src="config.js"></script>'
+        def newConfig = '<script src="https://joe-like.web.app/config.js"></script>'
+
+        if (!html.contains(oldConfig)) {
+            throw new GradleException('Script config.js introuvable dans index.html')
+        }
+
+        html = html.replace(oldConfig, newConfig)
+
+        def oldTracks = 'TRACKS.forEach(function(x,i){x.f=x.f||"track-"+(i<9?"0":"")+(i+1)+".mp3"});'
+        def newTracks = 'TRACKS.forEach(function(x,i){x.f=x.f||"https://joe-like.web.app/track-"+(i<9?"0":"")+(i+1)+".mp3"});'
+
+        if (!html.contains(oldTracks)) {
+            throw new GradleException('Code de lecture musicale introuvable')
+        }
+
+        html = html.replace(oldTracks, newTracks)
+
+        htmlFile.write(html, 'UTF-8')
+
+        println 'JOE LIKE : interface locale préparée avec succès.'
+    }
+}
+
+// Exécuter la préparation avant la compilation Android
+tasks.named('preBuild').configure {
+    dependsOn('prepareJoeLikeAssets')
+}

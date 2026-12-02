@@ -1,4 +1,3 @@
-
 package com.joelike.app;
 
 import android.app.Activity;
@@ -15,19 +14,15 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.Settings;
-import android.view.Gravity;
 import android.view.View;
-import android.widget.Button;
-import android.widget.FrameLayout;
-import android.widget.LinearLayout;
-import android.widget.TextView;
-import android.widget.Toast;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebResourceRequest;
 import android.webkit.JavascriptInterface;
+import android.widget.FrameLayout;
+import android.widget.Toast;
 
 import org.json.JSONObject;
 
@@ -62,7 +57,6 @@ public class MainActivity extends Activity {
     private WebView webView;
     private FrameLayout root;
     private SharedPreferences preferences;
-
     private DownloadManager downloadManager;
 
     private boolean receiverRegistered = false;
@@ -75,13 +69,11 @@ public class MainActivity extends Activity {
             public void onReceive(Context context, Intent intent) {
 
                 long completedId = intent.getLongExtra(
-                    DownloadManager.EXTRA_DOWNLOAD_ID,
-                    -1
+                    DownloadManager.EXTRA_DOWNLOAD_ID, -1
                 );
 
                 long savedId = preferences.getLong(
-                    KEY_DOWNLOAD_ID,
-                    -1
+                    KEY_DOWNLOAD_ID, -1
                 );
 
                 if (completedId == savedId) {
@@ -94,10 +86,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        preferences = getSharedPreferences(
-            PREFS,
-            MODE_PRIVATE
-        );
+        preferences = getSharedPreferences(PREFS, MODE_PRIVATE);
 
         downloadManager = (DownloadManager)
             getSystemService(DOWNLOAD_SERVICE);
@@ -108,14 +97,12 @@ public class MainActivity extends Activity {
 
         createWebView();
         registerDownloadReceiver();
-
         checkForUpdates();
     }
 
     private void createWebView() {
 
         webView = new WebView(this);
-
         WebSettings settings = webView.getSettings();
 
         settings.setJavaScriptEnabled(true);
@@ -130,15 +117,12 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
 
-        // Liaison entre le lecteur HTML et Android.
         webView.addJavascriptInterface(
             new AudioBridge(),
             "JoeLikeAndroid"
         );
 
-        if (Build.VERSION.SDK_INT >=
-            Build.VERSION_CODES.LOLLIPOP) {
-
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             settings.setMixedContentMode(
                 WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
             );
@@ -153,10 +137,7 @@ public class MainActivity extends Activity {
                 WebView view,
                 WebResourceRequest request
             ) {
-                return handleNavigation(
-                    view,
-                    request.getUrl()
-                );
+                return handleNavigation(view, request.getUrl());
             }
 
             @Override
@@ -164,10 +145,7 @@ public class MainActivity extends Activity {
                 WebView view,
                 String url
             ) {
-                return handleNavigation(
-                    view,
-                    Uri.parse(url)
-                );
+                return handleNavigation(view, Uri.parse(url));
             }
         });
 
@@ -175,13 +153,9 @@ public class MainActivity extends Activity {
 
         root.removeAllViews();
         root.addView(webView);
-
         webView.loadUrl(SITE_URL);
     }
 
-    /**
-     * Pont JavaScript vers le service audio Android.
-     */
     private class AudioBridge {
 
         @JavascriptInterface
@@ -196,11 +170,8 @@ public class MainActivity extends Activity {
                     BackgroundPlaybackService.ACTION_START
                 );
 
-                if (Build.VERSION.SDK_INT >=
-                    Build.VERSION_CODES.O) {
-
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     startForegroundService(intent);
-
                 } else {
                     startService(intent);
                 }
@@ -222,16 +193,68 @@ public class MainActivity extends Activity {
                 startService(intent);
             });
         }
+
+        @JavascriptInterface
+        public void downloadPhoto(String filename) {
+            runOnUiThread(() -> startPhotoDownload(filename));
+        }
     }
 
-    private boolean handleNavigation(
-        WebView view,
-        Uri uri
-    ) {
+    private void startPhotoDownload(String filename) {
 
-        if (uri == null) {
-            return true;
+        if (filename == null ||
+            !filename.matches("photo-(0[1-9]|1[0-9]|2[0-4])\\.jpg")) {
+
+            Toast.makeText(
+                this,
+                "Photo non autorisée.",
+                Toast.LENGTH_SHORT
+            ).show();
+            return;
         }
+
+        try {
+            Uri photoUri = Uri.parse(SITE_WEB + filename);
+
+            DownloadManager.Request request =
+                new DownloadManager.Request(photoUri);
+
+            request.setTitle("JOE LIKE - " + filename);
+            request.setDescription("Téléchargement de la photo");
+            request.setMimeType("image/jpeg");
+
+            request.setNotificationVisibility(
+                DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+            );
+
+            request.setAllowedOverMetered(true);
+            request.setAllowedOverRoaming(false);
+
+            request.setDestinationInExternalPublicDir(
+                Environment.DIRECTORY_PICTURES,
+                "JOE LIKE/" + filename
+            );
+
+            downloadManager.enqueue(request);
+
+            Toast.makeText(
+                this,
+                "Téléchargement lancé. Consulte tes notifications.",
+                Toast.LENGTH_LONG
+            ).show();
+
+        } catch (Exception e) {
+            Toast.makeText(
+                this,
+                "Impossible de télécharger cette photo.",
+                Toast.LENGTH_LONG
+            ).show();
+        }
+    }
+
+    private boolean handleNavigation(WebView view, Uri uri) {
+
+        if (uri == null) return true;
 
         String scheme = uri.getScheme();
         String host = uri.getHost();
@@ -239,9 +262,7 @@ public class MainActivity extends Activity {
 
         if ("file".equalsIgnoreCase(scheme)) {
 
-            if (path != null &&
-                path.endsWith("/presse.html")) {
-
+            if (path != null && path.endsWith("/presse.html")) {
                 view.loadUrl(SITE_WEB + "presse.html");
                 return true;
             }
@@ -265,13 +286,7 @@ public class MainActivity extends Activity {
         }
 
         try {
-            Intent intent = new Intent(
-                Intent.ACTION_VIEW,
-                uri
-            );
-
-            startActivity(intent);
-
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
         } catch (Exception e) {
             // Aucun navigateur compatible.
         }
@@ -306,9 +321,7 @@ public class MainActivity extends Activity {
 
             try {
                 URL url = new URL(VERSION_URL);
-
-                connection =
-                    (HttpURLConnection) url.openConnection();
+                connection = (HttpURLConnection) url.openConnection();
 
                 connection.setRequestMethod("GET");
                 connection.setConnectTimeout(15000);
@@ -316,19 +329,13 @@ public class MainActivity extends Activity {
                 connection.setUseCaches(false);
                 connection.connect();
 
-                if (connection.getResponseCode() != 200) {
-                    return;
-                }
+                if (connection.getResponseCode() != 200) return;
 
-                BufferedReader reader =
-                    new BufferedReader(
-                        new InputStreamReader(
-                            connection.getInputStream()
-                        )
-                    );
+                BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(connection.getInputStream())
+                );
 
                 StringBuilder response = new StringBuilder();
-
                 String line;
 
                 while ((line = reader.readLine()) != null) {
@@ -337,31 +344,20 @@ public class MainActivity extends Activity {
 
                 reader.close();
 
-                JSONObject data =
-                    new JSONObject(response.toString());
+                JSONObject data = new JSONObject(response.toString());
 
-                int serverVersion =
-                    data.getInt("versionCode");
-
-                String apkUrl =
-                    data.getString("apkUrl");
-
-                int installedVersion =
-                    getInstalledVersion();
+                int serverVersion = data.getInt("versionCode");
+                String apkUrl = data.getString("apkUrl");
+                int installedVersion = getInstalledVersion();
 
                 runOnUiThread(() -> processUpdate(
-                    serverVersion,
-                    installedVersion,
-                    apkUrl
+                    serverVersion, installedVersion, apkUrl
                 ));
 
             } catch (Exception e) {
-                // Une connexion indisponible n'empêche
-                // pas l'application de fonctionner.
+                // Une connexion indisponible ne bloque pas l'application.
             } finally {
-                if (connection != null) {
-                    connection.disconnect();
-                }
+                if (connection != null) connection.disconnect();
             }
 
         }).start();
@@ -371,10 +367,7 @@ public class MainActivity extends Activity {
 
         try {
             android.content.pm.PackageInfo info =
-                getPackageManager().getPackageInfo(
-                    getPackageName(),
-                    0
-                );
+                getPackageManager().getPackageInfo(getPackageName(), 0);
 
             if (Build.VERSION.SDK_INT >= 28) {
                 return (int) info.getLongVersionCode();
@@ -394,18 +387,13 @@ public class MainActivity extends Activity {
     ) {
 
         if (serverVersion <= installedVersion) {
-
             clearUpdateData();
             return;
         }
 
         Uri parsedUrl = Uri.parse(apkUrl);
 
-        if (!"https".equalsIgnoreCase(
-            parsedUrl.getScheme()
-        )) {
-            return;
-        }
+        if (!"https".equalsIgnoreCase(parsedUrl.getScheme())) return;
 
         preferences.edit()
             .putInt(KEY_TARGET_VERSION, serverVersion)
@@ -415,15 +403,9 @@ public class MainActivity extends Activity {
         startOrResumeDownload(apkUrl, serverVersion);
     }
 
-    private void startOrResumeDownload(
-        String apkUrl,
-        int version
-    ) {
+    private void startOrResumeDownload(String apkUrl, int version) {
 
-        long savedId = preferences.getLong(
-            KEY_DOWNLOAD_ID,
-            -1
-        );
+        long savedId = preferences.getLong(KEY_DOWNLOAD_ID, -1);
 
         if (savedId != -1) {
 
@@ -445,14 +427,11 @@ public class MainActivity extends Activity {
 
         try {
             DownloadManager.Request request =
-                new DownloadManager.Request(
-                    Uri.parse(apkUrl)
-                );
+                new DownloadManager.Request(Uri.parse(apkUrl));
 
             request.setTitle("Mise à jour JOE LIKE");
             request.setDescription(
-                "Téléchargement automatique de la version " +
-                version
+                "Téléchargement automatique de la version " + version
             );
 
             request.setMimeType(
@@ -460,8 +439,7 @@ public class MainActivity extends Activity {
             );
 
             request.setNotificationVisibility(
-                DownloadManager.Request
-                    .VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+                DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
             );
 
             request.setAllowedOverMetered(true);
@@ -473,8 +451,7 @@ public class MainActivity extends Activity {
                 "joelike-update.apk"
             );
 
-            long downloadId =
-                downloadManager.enqueue(request);
+            long downloadId = downloadManager.enqueue(request);
 
             preferences.edit()
                 .putLong(KEY_DOWNLOAD_ID, downloadId)
@@ -487,7 +464,6 @@ public class MainActivity extends Activity {
             ).show();
 
         } catch (Exception e) {
-
             Toast.makeText(
                 this,
                 "Impossible de télécharger la mise à jour.",
@@ -508,7 +484,6 @@ public class MainActivity extends Activity {
                 downloadManager.query(query);
 
             if (cursor != null) {
-
                 try {
                     if (cursor.moveToFirst()) {
                         return cursor.getInt(
@@ -531,19 +506,15 @@ public class MainActivity extends Activity {
 
     private void checkDownloadedFile() {
 
-        long downloadId = preferences.getLong(
-            KEY_DOWNLOAD_ID,
-            -1
-        );
+        long downloadId = preferences.getLong(KEY_DOWNLOAD_ID, -1);
 
-        if (downloadId == -1) {
-            return;
-        }
+        if (downloadId == -1) return;
 
         int status = getDownloadStatus(downloadId);
 
         if (status == DownloadManager.STATUS_SUCCESSFUL) {
             installDownloadedApk();
+
         } else if (status == DownloadManager.STATUS_FAILED) {
 
             downloadManager.remove(downloadId);
@@ -562,25 +533,15 @@ public class MainActivity extends Activity {
 
     private void installDownloadedApk() {
 
-        if (installIntentLaunched) {
-            return;
-        }
+        if (installIntentLaunched) return;
 
-        long downloadId = preferences.getLong(
-            KEY_DOWNLOAD_ID,
-            -1
-        );
-
-        if (downloadId == -1) {
-            return;
-        }
+        long downloadId = preferences.getLong(KEY_DOWNLOAD_ID, -1);
+        if (downloadId == -1) return;
 
         Uri apkUri =
             downloadManager.getUriForDownloadedFile(downloadId);
 
-        if (apkUri == null) {
-            return;
-        }
+        if (apkUri == null) return;
 
         if (Build.VERSION.SDK_INT >= 26 &&
             !getPackageManager().canRequestPackageInstalls()) {
@@ -594,37 +555,29 @@ public class MainActivity extends Activity {
                     "autorise cette application à installer des APK."
                 )
                 .setCancelable(false)
-                .setPositiveButton(
-                    "Continuer",
-                    (dialog, which) -> {
-                        try {
-                            Intent settingsIntent = new Intent(
-                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                Uri.parse("package:" + getPackageName())
-                            );
+                .setPositiveButton("Continuer", (dialog, which) -> {
+                    try {
+                        Intent settingsIntent = new Intent(
+                            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.parse("package:" + getPackageName())
+                        );
 
-                            startActivity(settingsIntent);
+                        startActivity(settingsIntent);
 
-                        } catch (Exception e) {
-                            waitingForInstallPermission = false;
-                        }
-                    }
-                )
-                .setNegativeButton(
-                    "Plus tard",
-                    (dialog, which) -> {
+                    } catch (Exception e) {
                         waitingForInstallPermission = false;
                     }
-                )
+                })
+                .setNegativeButton("Plus tard", (dialog, which) -> {
+                    waitingForInstallPermission = false;
+                })
                 .show();
 
             return;
         }
 
         try {
-            Intent installIntent = new Intent(
-                Intent.ACTION_VIEW
-            );
+            Intent installIntent = new Intent(Intent.ACTION_VIEW);
 
             installIntent.setDataAndType(
                 apkUri,
@@ -653,10 +606,7 @@ public class MainActivity extends Activity {
 
     private void clearUpdateData() {
 
-        long downloadId = preferences.getLong(
-            KEY_DOWNLOAD_ID,
-            -1
-        );
+        long downloadId = preferences.getLong(KEY_DOWNLOAD_ID, -1);
 
         if (downloadId != -1) {
             downloadManager.remove(downloadId);
@@ -679,7 +629,6 @@ public class MainActivity extends Activity {
 
             if (Build.VERSION.SDK_INT >= 26 &&
                 getPackageManager().canRequestPackageInstalls()) {
-
                 installDownloadedApk();
             }
         }

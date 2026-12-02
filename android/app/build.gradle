@@ -11,8 +11,8 @@ android {
         minSdk 23
         targetSdk 35
 
-        versionCode 7
-        versionName '1.6'
+        versionCode 8
+        versionName '1.7'
     }
 
     signingConfigs {
@@ -46,19 +46,16 @@ tasks.register('prepareJoeLikeAssets') {
         delete assetsDir
         assetsDir.mkdirs()
 
-        // Copier la page principale
         copy {
             from new File(webRoot, 'index.html')
             into assetsDir
         }
 
-        // Copier le système de langues
         copy {
             from new File(webRoot, 'lang.js')
             into assetsDir
         }
 
-        // Copier les images utilisées par l'application
         copy {
             from new File(webRoot, 'joe-like-5.jpg')
             into assetsDir
@@ -99,6 +96,27 @@ tasks.register('prepareJoeLikeAssets') {
         }
 
         html = html.replace(oldTracks, newTracks)
+
+        // Activer le téléchargement natif des photos sur Android
+        def oldOpenLb = 'function openLb(i){cur=i;lbImg.src=PHOTOS[i].src;lbDl.href=PHOTOS[i].src;lbDl.setAttribute("download","joe-like-"+(i+1)+".jpg");lbMsg.textContent="";lb.hidden=false;document.body.style.overflow="hidden";document.getElementById("lbClose").focus()}'
+
+        def newOpenLb = oldOpenLb + '''
+lbDl.addEventListener("click",function(event){
+    if(window.JoeLikeAndroid &&
+       typeof window.JoeLikeAndroid.downloadPhoto === "function"){
+        event.preventDefault();
+        var filename=PHOTOS[cur].src.split("/").pop();
+        window.JoeLikeAndroid.downloadPhoto(filename);
+        lbMsg.textContent="Téléchargement lancé. Vérifie la notification Android.";
+    }
+});
+'''
+
+        if (!html.contains(oldOpenLb)) {
+            throw new GradleException('Fonction openLb introuvable : téléchargement photo non injecté')
+        }
+
+        html = html.replace(oldOpenLb, newOpenLb)
 
         // Ajouter le mode hors connexion uniquement à l'application Android
         def offlineEnhancement = '''
@@ -141,8 +159,6 @@ tasks.register('prepareJoeLikeAssets') {
         }
     }
 
-    // Empêcher l'ancien script de rediriger l'application Android
-    // vers une page hors connexion non intégrée à l'APK.
     window.addEventListener("offline", function (event) {
         event.stopImmediatePropagation();
         updateConnectionStatus();
@@ -165,11 +181,10 @@ tasks.register('prepareJoeLikeAssets') {
 
         htmlFile.write(html, 'UTF-8')
 
-        println 'JOE LIKE 1.6 : interface locale et mode hors connexion préparés.'
+        println 'JOE LIKE 1.7 : interface Android et téléchargement des photos préparés.'
     }
 }
 
-// Exécuter la préparation avant la compilation Android
 tasks.named('preBuild').configure {
     dependsOn('prepareJoeLikeAssets')
 }

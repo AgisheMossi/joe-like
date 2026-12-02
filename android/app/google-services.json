@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "511352675179",
+    "project_id": "joe-like",
+    "storage_bucket": "joe-like.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:511352675179:android:beffbecaaa806321d48a2e",
+        "android_client_info": {
+          "package_name": "com.joelike.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBLGZGsbpuKL61nrOfHtzBWNgJMukkzR9U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

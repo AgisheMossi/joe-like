@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -201,5 +202,23 @@
     </footer>
 
   </main>
+
+  <!-- Enregistrement du Service Worker -->
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("/service-worker.js")
+          .catch(function (error) {
+            console.error("Erreur Service Worker :", error);
+          });
+      });
+    }
+
+    // Afficher la page hors connexion
+    window.addEventListener("offline", function () {
+      window.location.href = "/offline.html?from=download.html";
+    });
+  </script>
+
 </body>
 </html>

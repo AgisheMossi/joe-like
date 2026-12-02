@@ -3,34 +3,142 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0B1F4B">
   <title>Hors connexion | Joe Like</title>
+
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 25px;
       background: #07153A;
       color: white;
       font-family: Arial, sans-serif;
       text-align: center;
-      padding: 70px 20px;
     }
-    h1 { color: #FF2E88; }
-    p { line-height: 1.7; }
+
+    .container {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .logo {
+      font-size: 35px;
+      font-weight: bold;
+      color: #FF2E88;
+      margin-bottom: 25px;
+    }
+
+    .icon {
+      font-size: 65px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 25px;
+      margin-bottom: 15px;
+    }
+
+    p {
+      color: #D5DCEC;
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
     button {
+      margin-top: 20px;
+      padding: 15px 30px;
+      border: none;
+      border-radius: 30px;
       background: #FF2E88;
       color: white;
-      border: 0;
-      border-radius: 25px;
-      padding: 14px 24px;
       font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #status {
+      margin-top: 18px;
+      font-size: 13px;
+      color: #FFB6D5;
     }
   </style>
 </head>
+
 <body>
-  <h1>Joe Like</h1>
-  <h2>Connexion Internet nécessaire</h2>
-  <p>Connecte-toi à Internet pour écouter les chansons,
-  découvrir les nouveautés et profiter du site.</p>
-  <button onclick="location.reload()">Réessayer</button>
+
+  <div class="container">
+
+    <div class="logo">JOE LIKE</div>
+
+    <div class="icon">📡</div>
+
+    <h1>Vous êtes hors connexion</h1>
+
+    <p>
+      Une connexion Internet est nécessaire pour écouter
+      les chansons, découvrir les nouveautés et profiter
+      de JOE LIKE.
+    </p>
+
+    <button onclick="retryConnection()">
+      Réessayer
+    </button>
+
+    <div id="status">
+      En attente de connexion Internet...
+    </div>
+
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+
+    let returnPage = params.get("from");
+
+    // Autoriser uniquement les deux pages de JOE LIKE
+    if (
+      returnPage !== "index.html" &&
+      returnPage !== "download.html"
+    ) {
+      returnPage = "download.html";
+    }
+
+    function retryConnection() {
+      const status = document.getElementById("status");
+
+      status.textContent = "Vérification de la connexion...";
+
+      if (navigator.onLine) {
+        window.location.replace("/" + returnPage);
+      } else {
+        status.textContent =
+          "Aucune connexion Internet. Vérifiez votre réseau.";
+      }
+    }
+
+    // Retour automatique lorsque la connexion revient
+    window.addEventListener("online", function () {
+      document.getElementById("status").textContent =
+        "Connexion rétablie. Retour à JOE LIKE...";
+
+      window.location.replace("/" + returnPage);
+    });
+
+    // Mise à jour du message si Internet est coupé
+    window.addEventListener("offline", function () {
+      document.getElementById("status").textContent =
+        "Connexion Internet interrompue.";
+    });
+  </script>
+
 </body>
 </html>

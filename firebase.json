@@ -1,24 +1,38 @@
-
 {
-  "hosting": {
-    "public": ".",
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "README.md",
-      ".github/**"
-    ],
-    "redirects": [
-      {
-        "source": "/",
-        "destination": "/download.html",
-        "type": 302
-      },
-      {
-        "source": "/presse.html",
-        "destination": "/download.html",
-        "type": 302
-      }
-    ]
-  }
+"hosting": {
+"public": ".",
+"ignore": [
+"firebase.json",
+"/.*",
+"README.md",
+".github/"
+],
+"headers": [
+{
+"source": "/photos.json",
+"headers": [
+{
+"key": "Access-Control-Allow-Origin",
+"value": "*"
+},
+{
+"key": "Cache-Control",
+"value": "no-cache, no-store, must-revalidate"
+}
+]
+}
+],
+"redirects": [
+{
+"source": "/",
+"destination": "/download.html",
+"type": 302
+},
+{
+"source": "/presse.html",
+"destination": "/download.html",
+"type": 302
+}
+]
+}
 }

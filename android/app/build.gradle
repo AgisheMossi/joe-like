@@ -52,27 +52,36 @@ tasks.register('prepareJoeLikeAssets') {
         delete assetsDir
         assetsDir.mkdirs()
 
-        copy {
-            from new File(webRoot, 'index.html')
-            into assetsDir
+        // Copier la page principale
+        def indexSource = new File(webRoot, 'index.html')
+
+        if (!indexSource.exists()) {
+            throw new GradleException('Fichier index.html introuvable')
         }
 
         copy {
-            from new File(webRoot, 'lang.js')
+            from indexSource
             into assetsDir
+        }
+
+        // Copier la page hors connexion
+        def offlineSource = new File(webRoot, 'offline.html')
+
+        if (!offlineSource.exists()) {
+            throw new GradleException('Fichier offline.html introuvable')
         }
 
         copy {
-            from new File(webRoot, 'joe-like-5.jpg')
+            from offlineSource
             into assetsDir
         }
 
-        (1..27).each { number ->
-            def filename = String.format('photo-%02d.jpg', number)
+        // Copier les fichiers nécessaires
+        ['lang.js', 'joe-like-5.jpg'].each { filename ->
             def source = new File(webRoot, filename)
 
             if (!source.exists()) {
-                throw new GradleException("Image manquante : $filename")
+                throw new GradleException("Fichier manquant : $filename")
             }
 
             copy {
@@ -81,7 +90,25 @@ tasks.register('prepareJoeLikeAssets') {
             }
         }
 
-        // Adapter la copie Android sans modifier le site web
+        // Copier toutes les photos locales disponibles
+        def photoFiles = webRoot.listFiles().findAll {
+            it.isFile() && it.name ==~ /photo-[0-9]+\.jpg/
+        }.sort { a, b ->
+            a.name <=> b.name
+        }
+
+        if (!photoFiles || photoFiles.isEmpty()) {
+            throw new GradleException('Aucune photo photo-XX.jpg trouvée')
+        }
+
+        photoFiles.each { photo ->
+            copy {
+                from photo
+                into assetsDir
+            }
+        }
+
+        // Adapter les fichiers copiés pour Android
         def htmlFile = new File(assetsDir, 'index.html')
         def html = htmlFile.getText('UTF-8')
 
@@ -132,57 +159,100 @@ lbDl.addEventListener("click",function(event){
                nativeDownload +
                html.substring(openLbEnd + 2)
 
-        // Ajouter le mode hors connexion uniquement à l'application Android
+        // Activer le chargement dynamique des photos sur Android
+        def photoFetchStart = html.indexOf(
+            'fetch("https://joe-like.web.app/photos.json?v="+Date.now(),{cache:"no-store"})'
+        )
+
+        if (photoFetchStart < 0) {
+            throw new GradleException('Chargement distant des photos introuvable')
+        }
+
+        def photoCatchStart = html.indexOf(
+            '\n.catch(function(error){',
+            photoFetchStart
+        )
+
+        if (photoCatchStart < 0) {
+            throw new GradleException('Fin du chargement distant des photos introuvable')
+        }
+
+        def photoFetchEnd = html.indexOf('\n});', photoCatchStart)
+
+        if (photoFetchEnd < 0) {
+            throw new GradleException('Fin du bloc photos introuvable')
+        }
+
+        photoFetchEnd += 4
+
+        def newPhotoLoader = '''
+window.joeLikeApplyRemotePhotos = function(names){
+    if(!Array.isArray(names)) return;
+
+    var remote = names
+        .filter(function(name){
+            return typeof name === "string" &&
+                   /^photo-[0-9]+[.]jpg$/i.test(name);
+        })
+        .map(function(name){
+            return {
+                src: "https://joe-like.web.app/" + name
+            };
+        });
+
+    if(remote.length){
+        PHOTOS = remote;
+        renderPhotos();
+        console.log("JOE LIKE : " + remote.length + " photos chargées.");
+    }
+};
+
+if(window.JoeLikeAndroid &&
+   typeof window.JoeLikeAndroid.loadRemotePhotos === "function"){
+
+    window.JoeLikeAndroid.loadRemotePhotos();
+
+} else {
+
+    fetch("https://joe-like.web.app/photos.json?v="+Date.now(),{
+        cache:"no-store"
+    })
+    .then(function(response){
+        if(!response.ok){
+            throw new Error("Liste des photos indisponible");
+        }
+        return response.json();
+    })
+    .then(function(names){
+        window.joeLikeApplyRemotePhotos(names);
+    })
+    .catch(function(error){
+        console.log(
+            "JOE LIKE : photos en ligne non chargées, galerie locale conservée.",
+            error
+        );
+    });
+}
+'''
+
+        html = html.substring(0, photoFetchStart) +
+               newPhotoLoader +
+               html.substring(photoFetchEnd)
+
+        // Remplacer la bannière hors connexion par la vraie page offline.html
         def offlineEnhancement = '''
-<style id="joelike-offline-style">
-#joelikeOfflineNotice {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 99999;
-    padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
-    background: #B42318;
-    color: #FFFFFF;
-    text-align: center;
-    font: 700 13px Arial, sans-serif;
-    box-shadow: 0 2px 10px rgba(0,0,0,.2);
-    pointer-events: none;
-}
-#joelikeOfflineNotice.visible {
-    display: block;
-}
-</style>
-
-<div id="joelikeOfflineNotice" role="status" aria-live="polite">
-    Hors connexion — certaines fonctionnalités nécessitent Internet.
-</div>
-
 <script id="joelike-offline-manager">
 (function () {
-    var notice = document.getElementById("joelikeOfflineNotice");
-
-    function updateConnectionStatus() {
-        if (!notice) return;
-
-        if (navigator.onLine) {
-            notice.classList.remove("visible");
-        } else {
-            notice.classList.add("visible");
+    function goToOfflinePage() {
+        if (!navigator.onLine &&
+            !/offline[.]html/i.test(window.location.href)) {
+            window.location.replace("offline.html?from=index.html");
         }
     }
 
-    window.addEventListener("offline", function (event) {
-        event.stopImmediatePropagation();
-        updateConnectionStatus();
-    }, true);
+    window.addEventListener("offline", goToOfflinePage);
 
-    window.addEventListener("online", function () {
-        updateConnectionStatus();
-    });
-
-    updateConnectionStatus();
+    goToOfflinePage();
 })();
 </script>
 '''
@@ -192,10 +262,30 @@ lbDl.addEventListener("click",function(event){
         }
 
         html = html.replace('</body>', offlineEnhancement + '\n</body>')
-
         htmlFile.write(html, 'UTF-8')
 
-        println 'JOE LIKE 1.9 : interface Android et 27 photos préparées.'
+        // Adapter offline.html pour qu'elle retourne à l'accueil Android
+        def offlineFile = new File(assetsDir, 'offline.html')
+        def offlineHtml = offlineFile.getText('UTF-8')
+
+        def oldOfflineReturn = 'window.location.replace("/" + returnPage);'
+        def newOfflineReturn = 'window.location.replace("index.html");'
+
+        if (!offlineHtml.contains(oldOfflineReturn)) {
+            throw new GradleException(
+                'Redirection de retour introuvable dans offline.html'
+            )
+        }
+
+        offlineHtml = offlineHtml.replace(
+            oldOfflineReturn,
+            newOfflineReturn
+        )
+
+        offlineFile.write(offlineHtml, 'UTF-8')
+
+        println 'JOE LIKE 1.9 : interface Android, photos dynamiques et offline.html préparés.'
+        println "Photos locales copiées : ${photoFiles.size()}"
     }
 }
 

@@ -437,36 +437,124 @@ function endDrag(){
 cov.addEventListener("pointerup",endDrag);cov.addEventListener("pointercancel",endDrag);
 if("mediaSession" in navigator){try{navigator.mediaSession.setActionHandler("play",function(){au.play()});navigator.mediaSession.setActionHandler("pause",function(){au.pause()});navigator.mediaSession.setActionHandler("previoustrack",function(){step(-1)});navigator.mediaSession.setActionHandler("nexttrack",function(){step(1)})}catch(e){}}
 var PHOTOS=[];for(var k=1;k<=27;k++)PHOTOS.push({src:"photo-"+(k<10?"0":"")+k+".jpg"});
-document.querySelectorAll("[data-pt]").forEach(function(i){i.src=PHOTOS[1].src});
-document.querySelectorAll("[data-p0]").forEach(function(i){i.src=PHOTOS[0].src});
+
 var st=document.getElementById("stage"),sp=document.getElementById("spiral"),cnt=document.getElementById("spCount"),els=[];
-PHOTOS.forEach(function(p,i){var d=document.createElement("div");d.className="ph";d.tabIndex=0;d.setAttribute("role","button");d.setAttribute("aria-label","Ouvrir la photo "+(i+1));(function(n){d.addEventListener("click",function(){openLb(n)});d.addEventListener("keydown",function(e){if(e.key==="Enter")openLb(n)})})(i);d.innerHTML=p.src?'<img src="'+p.src+'" alt="Joe Like, photo '+(i+1)+'">':'<span>JL</span>';st.appendChild(d);els.push(d)});
-function spin(){
-  var r=sp.getBoundingClientRect();if(!r.height)return;
-  var vh=window.innerHeight,p=Math.min(1,Math.max(0,-r.top/(r.height-vh))),n=els.length,W=st.clientWidth,H=st.clientHeight,u0=p*(n-1),R=W*.3,sy=H*.15;
-  els.forEach(function(e,i){
-    var u=i-u0,th=u*.85,d=Math.cos(th),a=Math.abs(u),k=(d+1)/2;
-    e.style.transform="translate(-50%,-50%) translate("+(Math.sin(th)*R)+"px,"+(-u*sy)+"px) scale("+(.6+.4*k)+") rotate("+(Math.sin(th)*4)+"deg)";
-    e.style.opacity=Math.max(0,1-a/3.2)*(.45+.55*k);
-    e.style.zIndex=Math.round((d+1)*50);
-    e.style.visibility=a>3.2?"hidden":"visible";
-  });
-  cnt.textContent=(Math.round(u0)+1)+" / "+n;
-}
-window.addEventListener("scroll",spin,{passive:true});window.addEventListener("resize",spin);window.addEventListener("hashchange",spin);sp.style.height=(els.length*55+100)+"vh";spin();
 var lb=document.getElementById("lb"),lbImg=document.getElementById("lbImg"),lbDl=document.getElementById("lbDl"),lbMsg=document.getElementById("lbMsg"),cur=0;
-function openLb(i){cur=i;lbImg.src=PHOTOS[i].src;lbDl.href=PHOTOS[i].src;lbDl.setAttribute("download","joe-like-"+(i+1)+".jpg");lbMsg.textContent="";lb.hidden=false;document.body.style.overflow="hidden";document.getElementById("lbClose").focus()}
-function closeLb(){lb.hidden=true;document.body.style.overflow=""}
+
+function renderPhotos(){
+document.querySelectorAll("[data-p0]").forEach(function(i){i.src=PHOTOS[0]?PHOTOS[0].src:""});
+document.querySelectorAll("[data-pt]").forEach(function(i){i.src=PHOTOS[Math.min(1,PHOTOS.length-1)]?PHOTOS[Math.min(1,PHOTOS.length-1)].src:""});
+st.innerHTML="";
+els=[];
+
+PHOTOS.forEach(function(p,i){
+var d=document.createElement("div");
+d.className="ph";
+d.tabIndex=0;
+d.setAttribute("role","button");
+d.setAttribute("aria-label","Ouvrir la photo "+(i+1));
+
+(function(n){
+  d.addEventListener("click",function(){openLb(n)});
+  d.addEventListener("keydown",function(e){
+    if(e.key==="Enter"||e.key===" "){
+      e.preventDefault();
+      openLb(n);
+    }
+  });
+})(i);
+
+var im=document.createElement("img");
+im.src=p.src;
+im.alt="Joe Like, photo "+(i+1);
+d.appendChild(im);
+st.appendChild(d);
+els.push(d);
+
+});
+
+sp.style.height=(els.length*55+100)+"vh";
+spin();
+}
+
+function spin(){
+var r=sp.getBoundingClientRect();
+if(!r.height)return;
+
+var vh=window.innerHeight;
+var p=Math.min(1,Math.max(0,-r.top/(r.height-vh)));
+var n=els.length,W=st.clientWidth,H=st.clientHeight;
+var u0=p*(n-1),R=W*.3,sy=H*.15;
+
+els.forEach(function(e,i){
+var u=i-u0,th=u*.85,d=Math.cos(th),a=Math.abs(u),k=(d+1)/2;
+
+e.style.transform="translate(-50%,-50%) translate("+(Math.sin(th)*R)+"px,"+(-u*sy)+"px) scale("+(.6+.4*k)+") rotate("+(Math.sin(th)*4)+"deg)";
+e.style.opacity=Math.max(0,1-a/3.2)*(.45+.55*k);
+e.style.zIndex=Math.round((d+1)*50);
+e.style.visibility=a>3.2?"hidden":"visible";
+
+});
+
+cnt.textContent=n?(Math.round(u0)+1)+" / "+n:"0 / 0";
+}
+
+window.addEventListener("scroll",spin,{passive:true});
+window.addEventListener("resize",spin);
+window.addEventListener("hashchange",spin);
+
+function openLb(i){
+if(!PHOTOS[i])return;
+
+cur=i;
+lbImg.src=PHOTOS[i].src;
+lbDl.href=PHOTOS[i].src;
+lbDl.setAttribute("download","joe-like-"+(i+1)+".jpg");
+lbMsg.textContent="";
+lb.hidden=false;
+document.body.style.overflow="hidden";
+document.getElementById("lbClose").focus();
+}
+
+function closeLb(){
+lb.hidden=true;
+document.body.style.overflow="";
+}
+
 document.getElementById("lbClose").addEventListener("click",closeLb);
-lb.addEventListener("click",function(e){if(e.target===lb)closeLb()});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!lb.hidden)closeLb()});
+lb.addEventListener("click",function(e){
+if(e.target===lb)closeLb();
+});
+document.addEventListener("keydown",function(e){
+if(e.key==="Escape"&&!lb.hidden)closeLb();
+});
 
+renderPhotos();
 
-var MOIS=["janv.","fév.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."],MOIS_EN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-function mon(i){return LANG==="en"?MOIS_EN[i]:MOIS[i]}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-var now=new Date(),today=now.getFullYear()+"-"+("0"+(now.getMonth()+1)).slice(-2)+"-"+("0"+now.getDate()).slice(-2);
-var UP=CONCERTS.filter(function(c){return c.date>=today}).sort(function(a,b){return a.date<b.date?-1:1});
+fetch("https://joe-like.web.app/photos.json?v="+Date.now(),{cache:"no-store"})
+.then(function(response){
+if(!response.ok)throw new Error("Liste des photos indisponible");
+return response.json();
+})
+.then(function(names){
+if(!Array.isArray(names))throw new Error("Format de liste invalide");
+
+var remote=names
+.filter(function(name){
+return typeof name==="string"&&/^photo-[0-9]+.jpg$/i.test(name);
+})
+.map(function(name){
+return {src:"https://joe-like.web.app/"+name};
+});
+
+if(remote.length){
+PHOTOS=remote;
+renderPhotos();
+}
+})
+.catch(function(error){
+console.log("JOE LIKE : photos en ligne non chargées, galerie locale conservée.",error);
+});
 function ics(c){
   var d=c.date.replace(/-/g,""),s,e;
   if(c.time){var h=c.time.split(":"),hh=("0"+h[0]).slice(-2),mm=(h[1]||"00").slice(0,2),eh=+h[0]+2;s="DTSTART:"+d+"T"+hh+mm+"00";e="DTEND:"+d+"T"+(eh>=24?"2359":("0"+eh).slice(-2)+mm)+(eh>=24?"":"00")}

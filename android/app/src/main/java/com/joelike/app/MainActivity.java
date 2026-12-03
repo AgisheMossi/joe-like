@@ -1,4 +1,3 @@
-
 package com.joelike.app;
 
 import android.Manifest;
@@ -19,7 +18,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.Settings;
-import android.view.View;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebChromeClient;
@@ -32,6 +30,7 @@ import android.widget.Toast;
 import com.google.firebase.messaging.FirebaseMessaging;
 
 import org.json.JSONObject;
+import org.json.JSONArray;
 
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -48,6 +47,9 @@ public class MainActivity extends Activity {
 
     private static final String SITE_WEB =
         "https://joe-like.web.app/";
+
+    private static final String PHOTOS_URL =
+        "https://joe-like.web.app/photos.json";
 
     private static final String PREFS =
         "joelike_update_settings";
@@ -179,7 +181,7 @@ public class MainActivity extends Activity {
             .subscribeToTopic("joelike_all")
             .addOnCompleteListener(task -> {
                 if (!task.isSuccessful()) {
-                    // Un nouvel essai sera effectué au prochain démarrage.
+                    // Nouvel essai au prochain démarrage.
                 }
             });
     }
@@ -282,18 +284,97 @@ public class MainActivity extends Activity {
         public void downloadPhoto(String filename) {
             runOnUiThread(() -> startPhotoDownload(filename));
         }
+
+        @JavascriptInterface
+        public void loadRemotePhotos() {
+            fetchRemotePhotos();
+        }
     }
 
+    // Récupération de la liste des photos depuis Firebase
+    private void fetchRemotePhotos() {
+
+        new Thread(() -> {
+
+            HttpURLConnection connection = null;
+
+            try {
+                URL url = new URL(
+                    PHOTOS_URL + "?v=" + System.currentTimeMillis()
+                );
+
+                connection = (HttpURLConnection) url.openConnection();
+
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(15000);
+                connection.setUseCaches(false);
+                connection.connect();
+
+                if (connection.getResponseCode() != 200) return;
+
+                BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(connection.getInputStream())
+                );
+
+                StringBuilder response = new StringBuilder();
+                String line;
+
+                while ((line = reader.readLine()) != null) {
+                    response.append(line);
+                }
+
+                reader.close();
+
+                JSONArray photos = new JSONArray(response.toString());
+                JSONArray validPhotos = new JSONArray();
+
+                for (int i = 0; i < photos.length(); i++) {
+
+                    String name = photos.optString(i, "");
+
+                    if (name.matches("photo-[0-9]+\\.jpg")) {
+                        validPhotos.put(name);
+                    }
+                }
+
+                runOnUiThread(() -> {
+
+                    if (webView != null) {
+
+                        webView.evaluateJavascript(
+                            "if(window.joeLikeApplyRemotePhotos){" +
+                            "window.joeLikeApplyRemotePhotos(" +
+                            validPhotos.toString() +
+                            ");}",
+                            null
+                        );
+                    }
+                });
+
+            } catch (Exception e) {
+                // La galerie locale reste disponible en cas d'erreur.
+            } finally {
+                if (connection != null) {
+                    connection.disconnect();
+                }
+            }
+
+        }).start();
+    }
+
+    // Téléchargement des photos
     private void startPhotoDownload(String filename) {
 
         if (filename == null ||
-            !filename.matches("photo-(0[1-9]|1[0-9]|2[0-7])\\.jpg")) {
+            !filename.matches("photo-[0-9]+\\.jpg")) {
 
             Toast.makeText(
                 this,
                 "Photo non autorisée.",
                 Toast.LENGTH_SHORT
             ).show();
+
             return;
         }
 
@@ -397,6 +478,7 @@ public class MainActivity extends Activity {
         receiverRegistered = true;
     }
 
+    // Vérification des mises à jour de l'application
     private void checkForUpdates() {
 
         new Thread(() -> {

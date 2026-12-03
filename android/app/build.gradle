@@ -1,3 +1,4 @@
+
 plugins {
     id 'com.android.application'
     id 'com.google.gms.google-services'
@@ -12,8 +13,8 @@ android {
         minSdk 24
         targetSdk 35
 
-        versionCode 9
-        versionName '1.8'
+        versionCode 10
+        versionName '1.9'
     }
 
     signingConfigs {
@@ -67,7 +68,7 @@ tasks.register('prepareJoeLikeAssets') {
             into assetsDir
         }
 
-        (1..24).each { number ->
+        (1..27).each { number ->
             def filename = String.format('photo-%02d.jpg', number)
             def source = new File(webRoot, filename)
 
@@ -187,7 +188,7 @@ lbDl.addEventListener("click",function(event){
 
         htmlFile.write(html, 'UTF-8')
 
-        println 'JOE LIKE 1.7 : interface Android et téléchargement des photos préparés.'
+        println 'JOE LIKE 1.9 : interface Android et 27 photos préparées.'
     }
 }
 

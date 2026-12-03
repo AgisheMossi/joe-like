@@ -555,23 +555,178 @@ renderPhotos();
 .catch(function(error){
 console.log("JOE LIKE : photos en ligne non chargées, galerie locale conservée.",error);
 });
-function ics(c){
-  var d=c.date.replace(/-/g,""),s,e;
-  if(c.time){var h=c.time.split(":"),hh=("0"+h[0]).slice(-2),mm=(h[1]||"00").slice(0,2),eh=+h[0]+2;s="DTSTART:"+d+"T"+hh+mm+"00";e="DTEND:"+d+"T"+(eh>=24?"2359":("0"+eh).slice(-2)+mm)+(eh>=24?"":"00")}
-  else{s="DTSTART;VALUE=DATE:"+d;e="DTEND;VALUE=DATE:"+d}
-  var t=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Joe Like//FR","BEGIN:VEVENT","UID:"+d+"-"+c.city.replace(/\W/g,"")+"@joe-like.web.app","DTSTAMP:"+today.replace(/-/g,"")+"T000000Z",s,e,"SUMMARY:"+t("ics","Joe Like en concert à ")+c.city,"LOCATION:"+c.venue+", "+c.city,"END:VEVENT","END:VCALENDAR"].join("\r\n");
-  return "data:text/calendar;charset=utf-8,"+encodeURIComponent(t);
+
+// ===== CONCERTS JOE LIKE =====
+
+// Date locale au format AAAA-MM-JJ
+var nowConcert = new Date();
+var today = nowConcert.getFullYear() + "-" +
+  ("0" + (nowConcert.getMonth() + 1)).slice(-2) + "-" +
+  ("0" + nowConcert.getDate()).slice(-2);
+
+// Sécuriser les textes affichés dans le HTML
+function esc(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, function(c) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c];
+  });
 }
-function cc(c,cal){
-  var p=c.date.split("-");
-  return '<div class="card"><div class="date"><b>'+p[2]+'</b><span>'+mon(+p[1]-1)+'</span></div><div class="grow"><b>'+esc(c.city)+'</b><span>'+esc(c.venue)+(c.time?" · "+esc(c.time):"")+'</span>'+(cal?'<a class="cal" href="'+ics(c)+'" download="concert-joe-like.ics">'+t("cal","Ajouter au calendrier")+'</a>':'')+'</div>'+(c.full?'<span class="sold">'+t("sold","Complet")+'</span>':(c.url?'<a class="btn sm" href="'+esc(c.url)+'" target="_blank" rel="noopener">'+t("tickets","Billets")+'</a>':''))+'</div>';
+
+// Noms des mois
+function mon(i) {
+  var months = [
+    "Jan", "Fév", "Mar", "Avr", "Mai", "Juin",
+    "Juil", "Août", "Sep", "Oct", "Nov", "Déc"
+  ];
+  return months[i] || "";
 }
-function renderConcerts(){
-  var box=document.getElementById("concertList");
-  if(UP.length){box.innerHTML=UP.map(function(c){return cc(c,true)}).join("");document.getElementById("nextBox").innerHTML=cc(UP[0],false);document.getElementById("nextConcert").hidden=false}
-  else{box.innerHTML='<p class="lead" style="font-size:16px">'+t("no_dates","Aucune date annoncée pour le moment. Suis Joe sur Instagram pour connaître les prochains concerts.")+'</p><a class="btn" href="https://www.instagram.com/joelike_l" target="_blank" rel="noopener"><svg class="ic"><use href="#i-ig"/></svg>Instagram</a>'}
+
+// Ne conserver que les concerts annoncés et à venir
+var UP = (Array.isArray(CONCERTS) ? CONCERTS : [])
+  .filter(function(c) {
+    return c &&
+      /^\d{4}-\d{2}-\d{2}$/.test(c.date || "") &&
+      c.date >= today &&
+      c.city &&
+      c.venue;
+  })
+  .sort(function(a, b) {
+    return a.date.localeCompare(b.date);
+  });
+
+// Génération du calendrier
+function ics(c) {
+  var d = c.date.replace(/-/g, "");
+  var start, end;
+
+  if (c.time) {
+    var h = c.time.split(":");
+    var hour = Number(h[0]);
+    var minute = Number(h[1] || "0");
+
+    if (!Number.isFinite(hour) || !Number.isFinite(minute)) {
+      return "#";
+    }
+
+    var endHour = hour + 2;
+
+    start = "DTSTART:" + d + "T" +
+      ("0" + hour).slice(-2) +
+      ("0" + minute).slice(-2) + "00";
+
+    if (endHour >= 24) {
+      end = "DTEND:" + d + "T235900";
+    } else {
+      end = "DTEND:" + d + "T" +
+        ("0" + endHour).slice(-2) +
+        ("0" + minute).slice(-2) + "00";
+    }
+  } else {
+    start = "DTSTART;VALUE=DATE:" + d;
+    end = "DTEND;VALUE=DATE:" + d;
+  }
+
+  var eventText = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Joe Like//FR",
+    "BEGIN:VEVENT",
+    "UID:" + d + "-" + c.city.replace(/\W/g, "") + "@joe-like.web.app",
+    "DTSTAMP:" + today.replace(/-/g, "") + "T000000Z",
+    start,
+    end,
+    "SUMMARY:" + t("ics", "Joe Like en concert à ") + c.city,
+    "LOCATION:" + c.venue + ", " + c.city,
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].join("\r\n");
+
+  return "data:text/calendar;charset=utf-8," +
+    encodeURIComponent(eventText);
 }
+
+// Affichage d'un concert
+function cc(c, cal) {
+  var p = c.date.split("-");
+
+  return '<div class="card">' +
+    '<div class="date">' +
+      '<b>' + p[2] + '</b>' +
+      '<span>' + mon(Number(p[1]) - 1) + '</span>' +
+    '</div>' +
+    '<div class="grow">' +
+      '<b>' + esc(c.city) + '</b>' +
+      '<span>' + esc(c.venue) +
+      (c.time ? " · " + esc(c.time) : "") + '</span>' +
+      (cal
+        ? '<a class="cal" href="' + ics(c) +
+          '" download="concert-joe-like.ics">' +
+          t("cal", "Ajouter au calendrier") + '</a>'
+        : '') +
+    '</div>' +
+    (c.full
+      ? '<span class="sold">' + t("sold", "Complet") + '</span>'
+      : (c.url
+        ? '<a class="btn sm" href="' + esc(c.url) +
+          '" target="_blank" rel="noopener">' +
+          t("tickets", "Billets") + '</a>'
+        : '')) +
+  '</div>';
+}
+
+// Affichage de la section Concerts
+function renderConcerts() {
+  var box = document.getElementById("concertList");
+  var nextSection = document.getElementById("nextConcert");
+
+  if (!box) return;
+
+  if (UP.length) {
+    box.innerHTML = UP.map(function(c) {
+      return cc(c, true);
+    }).join("");
+
+    if (nextSection) {
+      document.getElementById("nextBox").innerHTML = cc(UP[0], false);
+      nextSection.hidden = false;
+    }
+
+  } else {
+    if (nextSection) {
+      nextSection.hidden = true;
+    }
+
+    box.innerHTML =
+      '<p class="lead" style="font-size:16px">' +
+        t(
+          "no_dates",
+          "Aucun programme de concerts n’est disponible pour le moment. Suis Joe Like et Lurhex Production sur Instagram pour être informé des prochaines dates."
+        ) +
+      '</p>' +
+
+      '<div class="links">' +
+
+        '<a class="btn sm" href="https://www.instagram.com/joelike_l" target="_blank" rel="noopener">' +
+          '<svg class="ic"><use href="#i-ig"/></svg>' +
+          'Joe Like' +
+        '</a>' +
+
+        '<a class="btn sm" href="https://www.instagram.com/lurhex_production?jplx=eHJobXA2aWQ5a2Np" target="_blank" rel="noopener">' +
+          '<svg class="ic"><use href="#i-ig"/></svg>' +
+          'Lurhex Production' +
+        '</a>' +
+
+      '</div>';
+  }
+}
+
 renderConcerts();
+
 (function(){
   var h="";
   if(CONTACT.whatsapp)h+='<a class="btn sm" href="https://wa.me/'+CONTACT.whatsapp.replace(/\D/g,"")+'" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg>WhatsApp</a>';

@@ -60,20 +60,21 @@ jobs:
           PHOTO_COUNT: ${{ steps.photos.outputs.count }}
         run: |
           node <<'NODE'
-          const admin = require("firebase-admin");
+          const { initializeApp, cert } = require("firebase-admin/app");
+          const { getMessaging } = require("firebase-admin/messaging");
 
           const serviceAccount = JSON.parse(
             process.env.FIREBASE_SERVICE_ACCOUNT
           );
 
-          admin.initializeApp({
-            credential: admin.credential.cert(serviceAccount)
+          initializeApp({
+            credential: cert(serviceAccount)
           });
 
           async function sendNotification() {
             const count = process.env.PHOTO_COUNT;
 
-            await admin.messaging().send({
+            await getMessaging().send({
               topic: "joelike_all",
               notification: {
                 title: "JOE LIKE — Nouvelles photos",

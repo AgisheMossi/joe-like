@@ -1,18 +1,95 @@
 name: Publier sur Firebase
+
 on:
   push:
     branches: [main]
+
 permissions:
   checks: write
   contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           channelId: live
           projectId: joe-like
+
+  notifications:
+    needs: deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Télécharger le dépôt
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Détecter les nouvelles photos
+        id: photos
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if [[ "$BEFORE" =~ ^0+$ ]]; then
+            FILES="$(git ls-tree -r --name-only "$AFTER")"
+          else
+            FILES="$(git diff --diff-filter=AM --name-only "$BEFORE" "$AFTER")"
+          fi
+
+          COUNT="$(printf '%s\n' "$FILES" | grep -Ec '^photo-[0-9]+\.jpg$' || true)"
+
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+          echo "Photos ajoutées ou modifiées : $COUNT"
+
+      - name: Installer Firebase Admin
+        if: steps.photos.outputs.count != '0'
+        run: npm install firebase-admin
+
+      - name: Envoyer la notification
+        if: steps.photos.outputs.count != '0'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PHOTO_COUNT: ${{ steps.photos.outputs.count }}
+        run: |
+          node <<'NODE'
+          const admin = require("firebase-admin");
+
+          const serviceAccount = JSON.parse(
+            process.env.FIREBASE_SERVICE_ACCOUNT
+          );
+
+          admin.initializeApp({
+            credential: admin.credential.cert(serviceAccount)
+          });
+
+          async function sendNotification() {
+            const count = process.env.PHOTO_COUNT;
+
+            await admin.messaging().send({
+              topic: "joelike_all",
+              notification: {
+                title: "JOE LIKE — Nouvelles photos",
+                body: `${count} nouvelle(s) photo(s) disponible(s) !`
+              },
+              data: {
+                type: "new_photos",
+                count: String(count)
+              }
+            });
+
+            console.log("Notification envoyée avec succès.");
+          }
+
+          sendNotification().catch(error => {
+            console.error("Erreur FCM :", error);
+            process.exit(1);
+          });
+          NODE

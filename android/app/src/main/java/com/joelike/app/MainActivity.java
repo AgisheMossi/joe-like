@@ -287,7 +287,7 @@ public class MainActivity extends Activity {
     private void startPhotoDownload(String filename) {
 
         if (filename == null ||
-            !filename.matches("photo-(0[1-9]|1[0-9]|2[0-4])\\.jpg")) {
+            !filename.matches("photo-(0[1-9]|1[0-9]|2[0-7])\\.jpg")) {
 
             Toast.makeText(
                 this,

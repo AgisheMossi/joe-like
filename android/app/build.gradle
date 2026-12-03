@@ -1,4 +1,3 @@
-
 plugins {
     id 'com.android.application'
     id 'com.google.gms.google-services'
@@ -105,9 +104,19 @@ tasks.register('prepareJoeLikeAssets') {
         html = html.replace(oldTracks, newTracks)
 
         // Activer le téléchargement natif des photos sur Android
-        def oldOpenLb = 'function openLb(i){cur=i;lbImg.src=PHOTOS[i].src;lbDl.href=PHOTOS[i].src;lbDl.setAttribute("download","joe-like-"+(i+1)+".jpg");lbMsg.textContent="";lb.hidden=false;document.body.style.overflow="hidden";document.getElementById("lbClose").focus()}'
+        def openLbStart = html.indexOf('function openLb(i){')
 
-        def newOpenLb = oldOpenLb + '''
+        if (openLbStart < 0) {
+            throw new GradleException('Fonction openLb introuvable')
+        }
+
+        def openLbEnd = html.indexOf('\n}', openLbStart)
+
+        if (openLbEnd < 0) {
+            throw new GradleException('Fin de la fonction openLb introuvable')
+        }
+
+        def nativeDownload = '''
 lbDl.addEventListener("click",function(event){
     if(window.JoeLikeAndroid &&
        typeof window.JoeLikeAndroid.downloadPhoto === "function"){
@@ -119,11 +128,9 @@ lbDl.addEventListener("click",function(event){
 });
 '''
 
-        if (!html.contains(oldOpenLb)) {
-            throw new GradleException('Fonction openLb introuvable : téléchargement photo non injecté')
-        }
-
-        html = html.replace(oldOpenLb, newOpenLb)
+        html = html.substring(0, openLbEnd + 2) +
+               nativeDownload +
+               html.substring(openLbEnd + 2)
 
         // Ajouter le mode hors connexion uniquement à l'application Android
         def offlineEnhancement = '''

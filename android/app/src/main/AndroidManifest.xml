@@ -18,7 +18,7 @@
     <application
         android:allowBackup="true"
         android:usesCleartextTraffic="false"
-        android:label="JOE LIKE"
+        android:label="Joe Like"
         android:icon="@drawable/photo_01"
         android:theme="@style/AppTheme">
 

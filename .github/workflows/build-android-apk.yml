@@ -42,6 +42,17 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/joelike-release.jks"
           echo "JOELIKE_KEYSTORE_PATH=$RUNNER_TEMP/joelike-release.jks" >> "$GITHUB_ENV"
 
+      - name: Afficher les empreintes SHA
+        env:
+          STORE_PASSWORD: ${{ secrets.JOELIKE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.JOELIKE_KEY_ALIAS }}
+        run: |
+          keytool -list -v \
+            -keystore "$RUNNER_TEMP/joelike-release.jks" \
+            -alias "$KEY_ALIAS" \
+            -storepass "$STORE_PASSWORD" |
+            grep -E 'SHA1:|SHA256:'
+
       - name: Construire l'APK signée
         env:
           JOELIKE_KEYSTORE_PASSWORD: ${{ secrets.JOELIKE_KEYSTORE_PASSWORD }}

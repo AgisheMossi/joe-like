@@ -40,7 +40,17 @@ android {
 
 dependencies {
     implementation platform('com.google.firebase:firebase-bom:35.2.0')
+
+    // Notifications déjà existantes
     implementation 'com.google.firebase:firebase-messaging'
+
+    // Authentification Firebase
+    implementation 'com.google.firebase:firebase-auth'
+
+    // Connexion Google avec Credential Manager
+    implementation 'androidx.credentials:credentials:1.3.0'
+    implementation 'androidx.credentials:credentials-play-services-auth:1.3.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
 }
 
 // Préparation de l'interface locale de l'application
@@ -258,13 +268,13 @@ if(window.JoeLikeAndroid &&
 '''
 
         if (!html.contains('</body>')) {
-            throw new GradleException('Balise </body> introuvable dans index.html')
+            throw new GradleException('Balise </body> introuvable')
         }
 
         html = html.replace('</body>', offlineEnhancement + '\n</body>')
         htmlFile.write(html, 'UTF-8')
 
-        // Adapter offline.html pour qu'elle retourne à l'accueil Android
+        // Adapter offline.html pour Android
         def offlineFile = new File(assetsDir, 'offline.html')
         def offlineHtml = offlineFile.getText('UTF-8')
 
@@ -284,7 +294,7 @@ if(window.JoeLikeAndroid &&
 
         offlineFile.write(offlineHtml, 'UTF-8')
 
-        println 'JOE LIKE 1.9 : interface Android, photos dynamiques et offline.html préparés.'
+        println 'JOE LIKE : interface Android, photos et offline.html préparés.'
         println "Photos locales copiées : ${photoFiles.size()}"
     }
 }

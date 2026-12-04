@@ -12,8 +12,8 @@ android {
         minSdk 24
         targetSdk 35
 
-        versionCode 11
-        versionName '2.0'
+        versionCode 12
+        versionName '2.1'
     }
 
     signingConfigs {
@@ -40,14 +40,9 @@ android {
 
 dependencies {
     implementation platform('com.google.firebase:firebase-bom:35.2.0')
-
-    // Notifications déjà existantes
     implementation 'com.google.firebase:firebase-messaging'
-
-    // Authentification Firebase
     implementation 'com.google.firebase:firebase-auth'
 
-    // Connexion Google avec Credential Manager
     implementation 'androidx.credentials:credentials:1.3.0'
     implementation 'androidx.credentials:credentials-play-services-auth:1.3.0'
     implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
@@ -62,7 +57,6 @@ tasks.register('prepareJoeLikeAssets') {
         delete assetsDir
         assetsDir.mkdirs()
 
-        // Copier la page principale
         def indexSource = new File(webRoot, 'index.html')
 
         if (!indexSource.exists()) {
@@ -74,7 +68,6 @@ tasks.register('prepareJoeLikeAssets') {
             into assetsDir
         }
 
-        // Copier la page hors connexion
         def offlineSource = new File(webRoot, 'offline.html')
 
         if (!offlineSource.exists()) {
@@ -86,7 +79,6 @@ tasks.register('prepareJoeLikeAssets') {
             into assetsDir
         }
 
-        // Copier les fichiers nécessaires
         ['lang.js', 'joe-like-5.jpg'].each { filename ->
             def source = new File(webRoot, filename)
 
@@ -100,7 +92,6 @@ tasks.register('prepareJoeLikeAssets') {
             }
         }
 
-        // Copier toutes les photos locales disponibles
         def photoFiles = webRoot.listFiles().findAll {
             it.isFile() && it.name ==~ /photo-[0-9]+\.jpg/
         }.sort { a, b ->
@@ -118,7 +109,6 @@ tasks.register('prepareJoeLikeAssets') {
             }
         }
 
-        // Adapter les fichiers copiés pour Android
         def htmlFile = new File(assetsDir, 'index.html')
         def html = htmlFile.getText('UTF-8')
 
@@ -140,7 +130,6 @@ tasks.register('prepareJoeLikeAssets') {
 
         html = html.replace(oldTracks, newTracks)
 
-        // Activer le téléchargement natif des photos sur Android
         def openLbStart = html.indexOf('function openLb(i){')
 
         if (openLbStart < 0) {
@@ -169,7 +158,6 @@ lbDl.addEventListener("click",function(event){
                nativeDownload +
                html.substring(openLbEnd + 2)
 
-        // Activer le chargement dynamique des photos sur Android
         def photoFetchStart = html.indexOf(
             'fetch("https://joe-like.web.app/photos.json?v="+Date.now(),{cache:"no-store"})'
         )
@@ -249,7 +237,6 @@ if(window.JoeLikeAndroid &&
                newPhotoLoader +
                html.substring(photoFetchEnd)
 
-        // Remplacer la bannière hors connexion par la vraie page offline.html
         def offlineEnhancement = '''
 <script id="joelike-offline-manager">
 (function () {
@@ -274,7 +261,6 @@ if(window.JoeLikeAndroid &&
         html = html.replace('</body>', offlineEnhancement + '\n</body>')
         htmlFile.write(html, 'UTF-8')
 
-        // Adapter offline.html pour Android
         def offlineFile = new File(assetsDir, 'offline.html')
         def offlineHtml = offlineFile.getText('UTF-8')
 

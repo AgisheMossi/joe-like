@@ -64,6 +64,7 @@ public class MainActivity extends Activity {
         "joelike_apk_url";
 
     private static final int REQUEST_NOTIFICATION_PERMISSION = 701;
+    private static final int REQUEST_LOGIN = 702;
 
     private static final String NOTIFICATION_PREFS =
         "joelike_notification_settings";
@@ -85,6 +86,10 @@ public class MainActivity extends Activity {
     private boolean receiverRegistered = false;
     private boolean installIntentLaunched = false;
     private boolean waitingForInstallPermission = false;
+
+    // Contrôle de l'accès à l'application
+    private boolean loginActivityOpen = false;
+    private boolean appUnlocked = false;
 
     private final BroadcastReceiver downloadReceiver =
         new BroadcastReceiver() {
@@ -121,7 +126,9 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(Color.rgb(11, 31, 75));
         setContentView(root);
 
-        createWebView();
+        // L'application ne s'ouvre qu'après une authentification Firebase.
+        openAppOrRequireLogin();
+
         createNotificationChannel();
         requestNotificationPermissionIfNeeded();
         subscribeToNotifications();
@@ -190,6 +197,87 @@ public class MainActivity extends Activity {
                     // Nouvel essai au prochain démarrage.
                 }
             });
+    }
+
+    // Vérifier la session Firebase avant de charger le contenu.
+    private void openAppOrRequireLogin() {
+
+        if (accountAuthManager != null &&
+            accountAuthManager.isConnected()) {
+
+            appUnlocked = true;
+            createWebView();
+
+        } else {
+            launchLoginActivity();
+        }
+    }
+
+    private void launchLoginActivity() {
+
+        if (loginActivityOpen || isFinishing()) return;
+
+        loginActivityOpen = true;
+
+        Intent intent = new Intent(this, LoginActivity.class);
+        startActivityForResult(intent, REQUEST_LOGIN);
+    }
+
+    @Override
+    protected void onActivityResult(
+        int requestCode,
+        int resultCode,
+        Intent data
+    ) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode != REQUEST_LOGIN) return;
+
+        loginActivityOpen = false;
+
+        if (resultCode == RESULT_OK &&
+            accountAuthManager != null &&
+            accountAuthManager.isConnected()) {
+
+            appUnlocked = true;
+
+            if (webView == null) {
+                createWebView();
+            }
+
+            refreshAccountState();
+
+        } else {
+            // Aucun accès sans compte connecté.
+            finishAffinity();
+        }
+    }
+
+    // Appelée dès que l'utilisateur se déconnecte depuis Mon compte.
+    public void onUserSignedOut() {
+
+        if (!appUnlocked) return;
+
+        appUnlocked = false;
+
+        if (webView != null) {
+            try {
+                webView.stopLoading();
+                webView.loadUrl("about:blank");
+                webView.removeAllViews();
+                webView.destroy();
+            } catch (Exception ignored) {
+                // Le WebView est déjà fermé.
+            }
+
+            webView = null;
+        }
+
+        if (root != null) {
+            root.removeAllViews();
+        }
+
+        launchLoginActivity();
     }
 
     private void createWebView() {
@@ -273,7 +361,7 @@ public class MainActivity extends Activity {
                 "b.className='it';" +
                 "b.id='mAccount';" +
                 "b.setAttribute('role','menuitem');" +
-                "b.textContent='Mon compte / Se connecter';" +
+                "b.textContent='Mon compte';" +
 
                 "b.addEventListener('click',function(){" +
                     "if(window.JoeLikeAndroid&&" +
@@ -295,20 +383,37 @@ public class MainActivity extends Activity {
 
         boolean connected = accountAuthManager.isConnected();
 
+        // Une déconnexion doit immédiatement verrouiller l'application.
+        if (!connected && appUnlocked) {
+            onUserSignedOut();
+            return;
+        }
+
+        String email = "";
+
+        if (connected && accountAuthManager.getCurrentUser() != null) {
+            email = accountAuthManager.getCurrentUser().getEmail();
+
+            if (email == null) email = "";
+        }
+
+        String safeEmail = JSONObject.quote(email);
+
         String script =
             "(function(){" +
                 "var b=document.getElementById('mAccount');" +
                 "if(b){" +
                     "b.textContent=" +
                     (connected
-                        ? "'Mon compte'"
-                        : "'Mon compte / Se connecter'") +
+                        ? "'Mon compte · ' + " + safeEmail
+                        : "'Connexion requise'") +
                     ";" +
                 "}" +
 
                 "window.dispatchEvent(new CustomEvent(" +
                     "'joelike:account-state'," +
-                    "{detail:{connected:" + connected + "}}" +
+                    "{detail:{connected:" + connected +
+                    ",email:" + safeEmail + "}}" +
                 "));" +
             "})();";
 
@@ -880,6 +985,13 @@ public class MainActivity extends Activity {
                 getPackageManager().canRequestPackageInstalls()) {
                 installDownloadedApk();
             }
+        }
+
+        // Ne jamais recréer le WebView si la session a été fermée.
+        if (appUnlocked && accountAuthManager != null &&
+            !accountAuthManager.isConnected()) {
+            onUserSignedOut();
+            return;
         }
 
         refreshAccountState();

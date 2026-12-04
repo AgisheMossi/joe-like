@@ -79,6 +79,9 @@ public class MainActivity extends Activity {
     private SharedPreferences preferences;
     private DownloadManager downloadManager;
 
+    // Gestionnaire de connexion Firebase
+    private AccountAuthManager accountAuthManager;
+
     private boolean receiverRegistered = false;
     private boolean installIntentLaunched = false;
     private boolean waitingForInstallPermission = false;
@@ -110,6 +113,9 @@ public class MainActivity extends Activity {
 
         downloadManager = (DownloadManager)
             getSystemService(DOWNLOAD_SERVICE);
+
+        // Initialiser l'authentification avant le WebView
+        accountAuthManager = new AccountAuthManager(this);
 
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.rgb(11, 31, 75));
@@ -233,6 +239,15 @@ public class MainActivity extends Activity {
             ) {
                 return handleNavigation(view, Uri.parse(url));
             }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+
+                // Ajouter le bouton de compte uniquement dans l'APK
+                injectAccountMenu();
+                refreshAccountState();
+            }
         });
 
         webView.setWebChromeClient(new WebChromeClient());
@@ -240,6 +255,64 @@ public class MainActivity extends Activity {
         root.removeAllViews();
         root.addView(webView);
         webView.loadUrl(SITE_URL);
+    }
+
+    // Ajouter le bouton Mon compte dans le menu Android
+    private void injectAccountMenu() {
+
+        if (webView == null) return;
+
+        String script =
+            "(function(){" +
+                "var menu=document.getElementById('menu');" +
+                "if(!menu)return;" +
+                "if(document.getElementById('mAccount'))return;" +
+
+                "var b=document.createElement('button');" +
+                "b.type='button';" +
+                "b.className='it';" +
+                "b.id='mAccount';" +
+                "b.setAttribute('role','menuitem');" +
+                "b.textContent='Mon compte / Se connecter';" +
+
+                "b.addEventListener('click',function(){" +
+                    "if(window.JoeLikeAndroid&&" +
+                    "window.JoeLikeAndroid.openAccountDialog){" +
+                        "window.JoeLikeAndroid.openAccountDialog();" +
+                    "}" +
+                "});" +
+
+                "menu.insertBefore(b,menu.firstChild);" +
+            "})();";
+
+        webView.evaluateJavascript(script, null);
+    }
+
+    // Actualiser l'état de connexion dans l'interface Android
+    public void refreshAccountState() {
+
+        if (webView == null || accountAuthManager == null) return;
+
+        boolean connected = accountAuthManager.isConnected();
+
+        String script =
+            "(function(){" +
+                "var b=document.getElementById('mAccount');" +
+                "if(b){" +
+                    "b.textContent=" +
+                    (connected
+                        ? "'Mon compte'"
+                        : "'Mon compte / Se connecter'") +
+                    ";" +
+                "}" +
+
+                "window.dispatchEvent(new CustomEvent(" +
+                    "'joelike:account-state'," +
+                    "{detail:{connected:" + connected + "}}" +
+                "));" +
+            "})();";
+
+        webView.evaluateJavascript(script, null);
     }
 
     private class AudioBridge {
@@ -288,6 +361,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void loadRemotePhotos() {
             fetchRemotePhotos();
+        }
+
+        // Ouvrir la fenêtre de connexion native Android
+        @JavascriptInterface
+        public void openAccountDialog() {
+            runOnUiThread(() -> {
+                if (accountAuthManager != null) {
+                    accountAuthManager.showAccountDialog();
+                }
+            });
         }
     }
 
@@ -798,6 +881,8 @@ public class MainActivity extends Activity {
                 installDownloadedApk();
             }
         }
+
+        refreshAccountState();
     }
 
     @Override

@@ -26,6 +26,7 @@ import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.GoogleAuthProvider;
 
 public class LoginActivity extends Activity {
@@ -41,7 +42,7 @@ public class LoginActivity extends Activity {
     private boolean passwordVisible = false;
 
     private final int navy = Color.rgb(11, 31, 75);
-    private final int yellow = Color.rgb(255, 204, 0);
+    private final int pink = Color.rgb(255, 46, 136);
     private final int white = Color.WHITE;
 
     @Override
@@ -72,7 +73,7 @@ public class LoginActivity extends Activity {
 
         TextView logo = new TextView(this);
         logo.setText("JOE LIKE");
-        logo.setTextColor(yellow);
+        logo.setTextColor(pink);
         logo.setTextSize(32);
         logo.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         logo.setGravity(Gravity.CENTER);
@@ -103,11 +104,9 @@ public class LoginActivity extends Activity {
         );
         styleInput(emailInput);
 
-        // Champ mot de passe avec bouton afficher/masquer
         LinearLayout passwordContainer = new LinearLayout(this);
         passwordContainer.setOrientation(LinearLayout.HORIZONTAL);
         passwordContainer.setGravity(Gravity.CENTER_VERTICAL);
-        passwordContainer.setBackgroundTintList(null);
         passwordContainer.setBackgroundColor(Color.TRANSPARENT);
 
         passwordInput = new EditText(this);
@@ -121,7 +120,7 @@ public class LoginActivity extends Activity {
         );
         passwordInput.setPadding(dp(14), dp(12), dp(8), dp(12));
         passwordInput.setBackgroundTintList(
-            android.content.res.ColorStateList.valueOf(yellow)
+            android.content.res.ColorStateList.valueOf(pink)
         );
 
         LinearLayout.LayoutParams passwordParams =
@@ -141,13 +140,10 @@ public class LoginActivity extends Activity {
             "Afficher le mot de passe"
         );
         passwordVisibilityButton.setBackgroundColor(Color.TRANSPARENT);
-        passwordVisibilityButton.setColorFilter(yellow);
+        passwordVisibilityButton.setColorFilter(pink);
 
         LinearLayout.LayoutParams eyeParams =
-            new LinearLayout.LayoutParams(
-                dp(48),
-                dp(50)
-            );
+            new LinearLayout.LayoutParams(dp(48), dp(50));
         eyeParams.bottomMargin = dp(12);
         passwordVisibilityButton.setLayoutParams(eyeParams);
 
@@ -158,7 +154,7 @@ public class LoginActivity extends Activity {
         passwordContainer.addView(passwordInput);
         passwordContainer.addView(passwordVisibilityButton);
 
-        emailButton = makeButton("Se connecter", yellow, navy);
+        emailButton = makeButton("Se connecter", pink, navy);
         emailButton.setOnClickListener(v -> signInWithEmail());
 
         googleButton = makeButton("Continuer avec Google", white, navy);
@@ -166,7 +162,7 @@ public class LoginActivity extends Activity {
 
         TextView forgot = new TextView(this);
         forgot.setText("Mot de passe oublié ?");
-        forgot.setTextColor(yellow);
+        forgot.setTextColor(pink);
         forgot.setTextSize(14);
         forgot.setGravity(Gravity.CENTER);
         forgot.setPadding(0, dp(18), 0, dp(10));
@@ -201,9 +197,6 @@ public class LoginActivity extends Activity {
                 InputType.TYPE_CLASS_TEXT |
                 InputType.TYPE_TEXT_VARIATION_PASSWORD
             );
-            passwordVisibilityButton.setImageResource(
-                android.R.drawable.ic_menu_view
-            );
             passwordVisibilityButton.setContentDescription(
                 "Afficher le mot de passe"
             );
@@ -213,9 +206,6 @@ public class LoginActivity extends Activity {
                 InputType.TYPE_CLASS_TEXT |
                 InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
             );
-            passwordVisibilityButton.setImageResource(
-                android.R.drawable.ic_menu_view
-            );
             passwordVisibilityButton.setContentDescription(
                 "Masquer le mot de passe"
             );
@@ -223,15 +213,17 @@ public class LoginActivity extends Activity {
         }
 
         passwordInput.setSelection(
-            Math.max(0, Math.min(cursorPosition,
-                passwordInput.getText().length()))
+            Math.max(0, Math.min(
+                cursorPosition,
+                passwordInput.getText().length()
+            ))
         );
     }
 
     private void styleInput(EditText input) {
         input.setPadding(dp(14), dp(12), dp(14), dp(12));
         input.setBackgroundTintList(
-            android.content.res.ColorStateList.valueOf(yellow)
+            android.content.res.ColorStateList.valueOf(pink)
         );
 
         LinearLayout.LayoutParams params =
@@ -288,9 +280,7 @@ public class LoginActivity extends Activity {
                 if (task.isSuccessful()) {
                     completeLogin();
                 } else {
-                    showMessage(
-                        "Connexion impossible. Vérifie tes identifiants."
-                    );
+                    showMessage(getAuthErrorMessage(task.getException()));
                 }
             });
     }
@@ -336,7 +326,7 @@ public class LoginActivity extends Activity {
                     ) {
                         setLoading(false);
                         showMessage(
-                            "Connexion Google annulée ou indisponible."
+                            "Google : " + error.getType()
                         );
                     }
                 }
@@ -345,7 +335,8 @@ public class LoginActivity extends Activity {
         } catch (Exception error) {
             setLoading(false);
             showMessage(
-                "Impossible de démarrer la connexion Google."
+                "Erreur de démarrage Google : " +
+                error.getClass().getSimpleName()
             );
         }
     }
@@ -388,7 +379,7 @@ public class LoginActivity extends Activity {
                         completeLogin();
                     } else {
                         showMessage(
-                            "La connexion Google a échoué."
+                            getAuthErrorMessage(task.getException())
                         );
                     }
                 });
@@ -396,9 +387,46 @@ public class LoginActivity extends Activity {
         } catch (Exception error) {
             setLoading(false);
             showMessage(
-                "Impossible de vérifier le compte Google."
+                "Vérification Google impossible : " +
+                error.getClass().getSimpleName()
             );
         }
+    }
+
+    private String getAuthErrorMessage(Exception exception) {
+        if (exception instanceof FirebaseAuthException) {
+            String code =
+                ((FirebaseAuthException) exception).getErrorCode();
+
+            switch (code) {
+                case "ERROR_INVALID_EMAIL":
+                    return "Adresse e-mail invalide.";
+
+                case "ERROR_USER_NOT_FOUND":
+                    return "Aucun compte ne correspond à cette adresse.";
+
+                case "ERROR_WRONG_PASSWORD":
+                case "ERROR_INVALID_CREDENTIAL":
+                    return "Adresse e-mail ou mot de passe incorrect.";
+
+                case "ERROR_USER_DISABLED":
+                    return "Ce compte a été désactivé.";
+
+                case "ERROR_TOO_MANY_REQUESTS":
+                    return "Trop de tentatives. Réessaie plus tard.";
+
+                case "ERROR_NETWORK_REQUEST_FAILED":
+                    return "Problème de connexion Internet.";
+
+                case "ERROR_ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL":
+                    return "Ce compte utilise une autre méthode de connexion.";
+
+                default:
+                    return "Erreur Firebase : " + code;
+            }
+        }
+
+        return "Connexion impossible. Vérifie Internet et réessaie.";
     }
 
     private void resetPassword() {
@@ -421,7 +449,7 @@ public class LoginActivity extends Activity {
                     );
                 } else {
                     showMessage(
-                        "Impossible d'envoyer le lien. Vérifie l'adresse."
+                        getAuthErrorMessage(task.getException())
                     );
                 }
             });

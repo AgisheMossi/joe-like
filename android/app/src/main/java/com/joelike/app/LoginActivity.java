@@ -74,8 +74,7 @@ public class LoginActivity extends Activity {
         content.setOrientation(LinearLayout.VERTICAL);
         content.setGravity(Gravity.CENTER_HORIZONTAL);
 
-        // Logo officiel icon-512.png
-        // Le fichier Android photo_01.png est identique.
+        // Logo officiel JOE LIKE
         ImageView logoImage = new ImageView(this);
         logoImage.setImageResource(R.drawable.photo_01);
         logoImage.setContentDescription("Logo officiel JOE LIKE");
@@ -87,7 +86,7 @@ public class LoginActivity extends Activity {
         imageParams.bottomMargin = dp(20);
         logoImage.setLayoutParams(imageParams);
 
-        // Nom officiel : JOE blanc, LIKE rose vif.
+        // Nom JOE LIKE
         TextView logoText = new TextView(this);
 
         SpannableString brand =
@@ -138,16 +137,22 @@ public class LoginActivity extends Activity {
         subtitle.setGravity(Gravity.CENTER);
         subtitle.setPadding(0, 0, 0, dp(28));
 
-        // Seul bouton de connexion : Google.
+        // Bouton Google rose vif avec logo officiel multicolore.
         googleButton = new Button(this);
         googleButton.setText("Continuer avec Google");
-        googleButton.setTextColor(navy);
+        googleButton.setTextColor(Color.WHITE);
         googleButton.setTextSize(16);
         googleButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         googleButton.setAllCaps(false);
 
+        googleButton.setCompoundDrawablesWithIntrinsicBounds(
+            R.drawable.google_logo, 0, 0, 0
+        );
+
+        googleButton.setCompoundDrawablePadding(dp(12));
+
         googleButton.setBackgroundTintList(
-            android.content.res.ColorStateList.valueOf(white)
+            android.content.res.ColorStateList.valueOf(pink)
         );
 
         LinearLayout.LayoutParams buttonParams =
@@ -157,25 +162,19 @@ public class LoginActivity extends Activity {
             );
 
         googleButton.setLayoutParams(buttonParams);
-
         googleButton.setOnClickListener(v -> signInWithGoogle());
 
         progress = new ProgressBar(this);
         progress.setVisibility(View.GONE);
 
         LinearLayout.LayoutParams progressParams =
-            new LinearLayout.LayoutParams(
-                dp(42),
-                dp(42)
-            );
+            new LinearLayout.LayoutParams(dp(42), dp(42));
 
         progressParams.topMargin = dp(22);
         progress.setLayoutParams(progressParams);
 
         TextView footer = new TextView(this);
-        footer.setText(
-            "Connexion sécurisée avec Google"
-        );
+        footer.setText("Connexion sécurisée avec Google");
         footer.setTextColor(Color.LTGRAY);
         footer.setTextSize(12);
         footer.setGravity(Gravity.CENTER);

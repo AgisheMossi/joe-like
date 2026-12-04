@@ -1,324 +1,827 @@
+
 package com.joelike.app;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.text.InputType;
-import android.view.ViewGroup;
-import android.widget.EditText;
-import android.widget.LinearLayout;
+import android.app.DownloadManager;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.provider.Settings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebResourceRequest;
+import android.webkit.JavascriptInterface;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
-import androidx.credentials.Credential;
-import androidx.credentials.CredentialManager;
-import androidx.credentials.CustomCredential;
-import androidx.credentials.GetCredentialRequest;
-import androidx.credentials.GetCredentialResponse;
-import androidx.credentials.exceptions.GetCredentialException;
+import com.google.firebase.messaging.FirebaseMessaging;
 
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
-import com.google.firebase.auth.AuthCredential;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.auth.GoogleAuthProvider;
+import org.json.JSONObject;
+import org.json.JSONArray;
 
-import java.util.concurrent.Executor;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 
-public class AccountAuthManager {
+public class MainActivity extends Activity {
 
-    private final Activity activity;
-    private final FirebaseAuth auth;
-    private final CredentialManager credentialManager;
-    private final Executor mainExecutor;
+    private static final String SITE_URL =
+        "file:///android_asset/joelike/index.html";
 
-    public AccountAuthManager(Activity activity) {
-        this.activity = activity;
-        this.auth = FirebaseAuth.getInstance();
-        this.credentialManager = CredentialManager.create(activity);
-        this.mainExecutor = activity.getMainExecutor();
-    }
+    private static final String VERSION_URL =
+        "https://joe-like.web.app/version.json";
 
-    public FirebaseUser getCurrentUser() {
-        return auth.getCurrentUser();
-    }
+    private static final String SITE_WEB =
+        "https://joe-like.web.app/";
 
-    public boolean isConnected() {
-        return auth.getCurrentUser() != null;
-    }
+    private static final String PHOTOS_URL =
+        "https://joe-like.web.app/photos.json";
 
-    public void showAccountDialog() {
+    private static final String PREFS =
+        "joelike_update_settings";
 
-        FirebaseUser user = auth.getCurrentUser();
+    private static final String KEY_DOWNLOAD_ID =
+        "joelike_download_id";
 
-        if (user != null) {
-            showConnectedDialog(user);
-        } else {
-            showLoginDialog();
-        }
-    }
+    private static final String KEY_TARGET_VERSION =
+        "joelike_target_version";
 
-    private void showLoginDialog() {
+    private static final String KEY_APK_URL =
+        "joelike_apk_url";
 
-        String[] choices = {
-            "Se connecter avec e-mail",
-            "Continuer avec Google",
-            "Continuer en mode invité"
-        };
+    private static final int REQUEST_NOTIFICATION_PERMISSION = 701;
 
-        new AlertDialog.Builder(activity)
-            .setTitle("JOE LIKE - Mon compte")
-            .setItems(choices, (dialog, which) -> {
+    private static final String NOTIFICATION_PREFS =
+        "joelike_notification_settings";
 
-                if (which == 0) {
-                    showEmailLoginDialog();
-                } else if (which == 1) {
-                    signInWithGoogle();
-                } else {
-                    Toast.makeText(
-                        activity,
-                        "Tu utilises JOE LIKE en mode invité.",
-                        Toast.LENGTH_SHORT
-                    ).show();
-                }
-            })
-            .setNegativeButton("Fermer", null)
-            .show();
-    }
+    private static final String KEY_NOTIFICATION_ASKED =
+        "notification_permission_asked";
 
-    private void showEmailLoginDialog() {
+    private static final String NOTIFICATION_CHANNEL_ID =
+        "joelike_updates";
 
-        LinearLayout layout = new LinearLayout(activity);
-        layout.setOrientation(LinearLayout.VERTICAL);
+    private WebView webView;
+    private FrameLayout root;
+    private SharedPreferences preferences;
+    private DownloadManager downloadManager;
 
-        int padding = (int) (20 *
-            activity.getResources().getDisplayMetrics().density);
+    private boolean receiverRegistered = false;
+    private boolean installIntentLaunched = false;
+    private boolean waitingForInstallPermission = false;
 
-        layout.setPadding(padding, padding, padding, 0);
+    private final BroadcastReceiver downloadReceiver =
+        new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
 
-        EditText emailInput = new EditText(activity);
-        emailInput.setHint("Adresse e-mail");
-        emailInput.setInputType(
-            InputType.TYPE_CLASS_TEXT |
-            InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
-        );
-
-        EditText passwordInput = new EditText(activity);
-        passwordInput.setHint("Mot de passe");
-        passwordInput.setInputType(
-            InputType.TYPE_CLASS_TEXT |
-            InputType.TYPE_TEXT_VARIATION_PASSWORD
-        );
-
-        layout.addView(emailInput);
-        layout.addView(passwordInput);
-
-        AlertDialog dialog = new AlertDialog.Builder(activity)
-            .setTitle("Connexion par e-mail")
-            .setView(layout)
-            .setPositiveButton("Se connecter", null)
-            .setNeutralButton("Mot de passe oublié", null)
-            .setNegativeButton("Annuler", null)
-            .create();
-
-        dialog.setOnShowListener(ignored -> {
-
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setOnClickListener(view -> {
-
-                    String email = emailInput.getText()
-                        .toString().trim();
-
-                    String password = passwordInput.getText()
-                        .toString();
-
-                    if (email.isEmpty() || password.isEmpty()) {
-                        showMessage("Remplis l'e-mail et le mot de passe.");
-                        return;
-                    }
-
-                    signInWithEmail(email, password, dialog);
-                });
-
-            dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
-                .setOnClickListener(view -> {
-
-                    String email = emailInput.getText()
-                        .toString().trim();
-
-                    if (email.isEmpty()) {
-                        showMessage("Entre d'abord ton adresse e-mail.");
-                        return;
-                    }
-
-                    resetPassword(email);
-                });
-        });
-
-        dialog.show();
-    }
-
-    private void signInWithEmail(
-        String email,
-        String password,
-        AlertDialog dialog
-    ) {
-
-        auth.signInWithEmailAndPassword(email, password)
-            .addOnCompleteListener(activity, task -> {
-
-                if (task.isSuccessful()) {
-                    dialog.dismiss();
-                    showMessage("Connexion réussie.");
-                    notifyWebApp();
-                } else {
-                    showMessage(
-                        "Connexion impossible. Vérifie tes identifiants."
-                    );
-                }
-            });
-    }
-
-    private void resetPassword(String email) {
-
-        auth.sendPasswordResetEmail(email)
-            .addOnCompleteListener(activity, task -> {
-
-                if (task.isSuccessful()) {
-                    showMessage(
-                        "Si cette adresse est enregistrée, " +
-                        "un e-mail de réinitialisation sera envoyé."
-                    );
-                } else {
-                    showMessage(
-                        "Impossible d'envoyer le lien. Vérifie l'adresse."
-                    );
-                }
-            });
-    }
-
-    public void signInWithGoogle() {
-
-        try {
-
-            GetGoogleIdOption googleOption =
-                new GetGoogleIdOption.Builder()
-                    .setServerClientId(
-                        activity.getString(
-                            com.joelike.app.R.string.default_web_client_id
-                        )
-                    )
-                    .setFilterByAuthorizedAccounts(false)
-                    .build();
-
-            GetCredentialRequest request =
-                new GetCredentialRequest.Builder()
-                    .addCredentialOption(googleOption)
-                    .build();
-
-            credentialManager.getCredentialAsync(
-                activity,
-                request,
-                null,
-                mainExecutor,
-                new androidx.credentials.CredentialManagerCallback<
-                    GetCredentialResponse,
-                    GetCredentialException
-                >() {
-
-                    @Override
-                    public void onResult(GetCredentialResponse response) {
-                        handleGoogleCredential(response.getCredential());
-                    }
-
-                    @Override
-                    public void onError(GetCredentialException error) {
-                        showMessage(
-                            "Connexion Google annulée ou indisponible."
-                        );
-                    }
-                }
-            );
-
-        } catch (Exception error) {
-            showMessage("Impossible de démarrer la connexion Google.");
-        }
-    }
-
-    private void handleGoogleCredential(Credential credential) {
-
-        if (!(credential instanceof CustomCredential)) {
-            showMessage("Identifiant Google non reconnu.");
-            return;
-        }
-
-        CustomCredential custom = (CustomCredential) credential;
-
-        if (!GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
-            .equals(custom.getType())) {
-
-            showMessage("Type de connexion Google non reconnu.");
-            return;
-        }
-
-        try {
-
-            GoogleIdTokenCredential googleCredential =
-                GoogleIdTokenCredential.createFrom(custom.getData());
-
-            AuthCredential firebaseCredential =
-                GoogleAuthProvider.getCredential(
-                    googleCredential.getIdToken(),
-                    null
+                long completedId = intent.getLongExtra(
+                    DownloadManager.EXTRA_DOWNLOAD_ID, -1
                 );
 
-            auth.signInWithCredential(firebaseCredential)
-                .addOnCompleteListener(activity, task -> {
+                long savedId = preferences.getLong(
+                    KEY_DOWNLOAD_ID, -1
+                );
 
-                    if (task.isSuccessful()) {
-                        showMessage("Connexion Google réussie.");
-                        notifyWebApp();
-                    } else {
-                        showMessage("La connexion Google a échoué.");
+                if (completedId == savedId) {
+                    checkDownloadedFile();
+                }
+            }
+        };
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        preferences = getSharedPreferences(PREFS, MODE_PRIVATE);
+
+        downloadManager = (DownloadManager)
+            getSystemService(DOWNLOAD_SERVICE);
+
+        root = new FrameLayout(this);
+        root.setBackgroundColor(Color.rgb(11, 31, 75));
+        setContentView(root);
+
+        createWebView();
+        createNotificationChannel();
+        requestNotificationPermissionIfNeeded();
+        subscribeToNotifications();
+        registerDownloadReceiver();
+        checkForUpdates();
+    }
+
+    private void createNotificationChannel() {
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+
+            NotificationChannel channel = new NotificationChannel(
+                NOTIFICATION_CHANNEL_ID,
+                "Actualités JOE LIKE",
+                NotificationManager.IMPORTANCE_DEFAULT
+            );
+
+            channel.setDescription(
+                "Nouvelles chansons, photos, concerts et mises à jour"
+            );
+
+            NotificationManager manager =
+                getSystemService(NotificationManager.class);
+
+            if (manager != null) {
+                manager.createNotificationChannel(channel);
+            }
+        }
+    }
+
+    private void requestNotificationPermissionIfNeeded() {
+
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+
+            SharedPreferences notificationPrefs =
+                getSharedPreferences(NOTIFICATION_PREFS, MODE_PRIVATE);
+
+            boolean alreadyAsked = notificationPrefs.getBoolean(
+                KEY_NOTIFICATION_ASKED, false
+            );
+
+            if (!alreadyAsked) {
+
+                notificationPrefs.edit()
+                    .putBoolean(KEY_NOTIFICATION_ASKED, true)
+                    .apply();
+
+                requestPermissions(
+                    new String[]{
+                        Manifest.permission.POST_NOTIFICATIONS
+                    },
+                    REQUEST_NOTIFICATION_PERMISSION
+                );
+            }
+        }
+    }
+
+    private void subscribeToNotifications() {
+
+        FirebaseMessaging.getInstance()
+            .subscribeToTopic("joelike_all")
+            .addOnCompleteListener(task -> {
+                if (!task.isSuccessful()) {
+                    // Nouvel essai au prochain démarrage.
+                }
+            });
+    }
+
+    private void createWebView() {
+
+        webView = new WebView(this);
+        WebSettings settings = webView.getSettings();
+
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setLoadsImagesAutomatically(true);
+        settings.setBlockNetworkImage(false);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setLoadWithOverviewMode(true);
+        settings.setUseWideViewPort(true);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setAllowFileAccess(true);
+        settings.setAllowContentAccess(true);
+
+        webView.addJavascriptInterface(
+            new AudioBridge(),
+            "JoeLikeAndroid"
+        );
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            settings.setMixedContentMode(
+                WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+            );
+        }
+
+        webView.setBackgroundColor(Color.rgb(11, 31, 75));
+
+        webView.setWebViewClient(new WebViewClient() {
+
+            @Override
+            public boolean shouldOverrideUrlLoading(
+                WebView view,
+                WebResourceRequest request
+            ) {
+                return handleNavigation(view, request.getUrl());
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(
+                WebView view,
+                String url
+            ) {
+                return handleNavigation(view, Uri.parse(url));
+            }
+        });
+
+        webView.setWebChromeClient(new WebChromeClient());
+
+        root.removeAllViews();
+        root.addView(webView);
+        webView.loadUrl(SITE_URL);
+    }
+
+    private class AudioBridge {
+
+        @JavascriptInterface
+        public void onAudioPlay() {
+            runOnUiThread(() -> {
+                Intent intent = new Intent(
+                    MainActivity.this,
+                    BackgroundPlaybackService.class
+                );
+
+                intent.setAction(
+                    BackgroundPlaybackService.ACTION_START
+                );
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    startForegroundService(intent);
+                } else {
+                    startService(intent);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void onAudioPause() {
+            runOnUiThread(() -> {
+                Intent intent = new Intent(
+                    MainActivity.this,
+                    BackgroundPlaybackService.class
+                );
+
+                intent.setAction(
+                    BackgroundPlaybackService.ACTION_STOP
+                );
+
+                startService(intent);
+            });
+        }
+
+        @JavascriptInterface
+        public void downloadPhoto(String filename) {
+            runOnUiThread(() -> startPhotoDownload(filename));
+        }
+
+        @JavascriptInterface
+        public void loadRemotePhotos() {
+            fetchRemotePhotos();
+        }
+    }
+
+    // Récupération de la liste des photos depuis Firebase
+    private void fetchRemotePhotos() {
+
+        new Thread(() -> {
+
+            HttpURLConnection connection = null;
+
+            try {
+                URL url = new URL(
+                    PHOTOS_URL + "?v=" + System.currentTimeMillis()
+                );
+
+                connection = (HttpURLConnection) url.openConnection();
+
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(15000);
+                connection.setUseCaches(false);
+                connection.connect();
+
+                if (connection.getResponseCode() != 200) return;
+
+                BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(connection.getInputStream())
+                );
+
+                StringBuilder response = new StringBuilder();
+                String line;
+
+                while ((line = reader.readLine()) != null) {
+                    response.append(line);
+                }
+
+                reader.close();
+
+                JSONArray photos = new JSONArray(response.toString());
+                JSONArray validPhotos = new JSONArray();
+
+                for (int i = 0; i < photos.length(); i++) {
+
+                    String name = photos.optString(i, "");
+
+                    if (name.matches("photo-[0-9]+\\.jpg")) {
+                        validPhotos.put(name);
+                    }
+                }
+
+                runOnUiThread(() -> {
+
+                    if (webView != null) {
+
+                        webView.evaluateJavascript(
+                            "if(window.joeLikeApplyRemotePhotos){" +
+                            "window.joeLikeApplyRemotePhotos(" +
+                            validPhotos.toString() +
+                            ");}",
+                            null
+                        );
                     }
                 });
 
-        } catch (Exception error) {
-            showMessage("Impossible de vérifier le compte Google.");
+            } catch (Exception e) {
+                // La galerie locale reste disponible en cas d'erreur.
+            } finally {
+                if (connection != null) {
+                    connection.disconnect();
+                }
+            }
+
+        }).start();
+    }
+
+    // Téléchargement des photos
+    private void startPhotoDownload(String filename) {
+
+        if (filename == null ||
+            !filename.matches("photo-[0-9]+\\.jpg")) {
+
+            Toast.makeText(
+                this,
+                "Photo non autorisée.",
+                Toast.LENGTH_SHORT
+            ).show();
+
+            return;
+        }
+
+        try {
+            Uri photoUri = Uri.parse(SITE_WEB + filename);
+
+            DownloadManager.Request request =
+                new DownloadManager.Request(photoUri);
+
+            request.setTitle("JOE LIKE - " + filename);
+            request.setDescription("Téléchargement de la photo");
+            request.setMimeType("image/jpeg");
+
+            request.setNotificationVisibility(
+                DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+            );
+
+            request.setAllowedOverMetered(true);
+            request.setAllowedOverRoaming(false);
+
+            request.setDestinationInExternalPublicDir(
+                Environment.DIRECTORY_PICTURES,
+                "JOE LIKE/" + filename
+            );
+
+            downloadManager.enqueue(request);
+
+            Toast.makeText(
+                this,
+                "Téléchargement lancé. Consulte tes notifications.",
+                Toast.LENGTH_LONG
+            ).show();
+
+        } catch (Exception e) {
+            Toast.makeText(
+                this,
+                "Impossible de télécharger cette photo.",
+                Toast.LENGTH_LONG
+            ).show();
         }
     }
 
-    private void showConnectedDialog(FirebaseUser user) {
+    private boolean handleNavigation(WebView view, Uri uri) {
 
-        String email = user.getEmail();
+        if (uri == null) return true;
 
-        new AlertDialog.Builder(activity)
-            .setTitle("Mon compte JOE LIKE")
-            .setMessage(
-                email == null ? "Compte connecté" : email
-            )
-            .setPositiveButton("Déconnexion", (dialog, which) -> {
-                auth.signOut();
-                showMessage("Déconnexion effectuée.");
-                notifyWebApp();
-            })
-            .setNegativeButton("Fermer", null)
-            .show();
+        String scheme = uri.getScheme();
+        String host = uri.getHost();
+        String path = uri.getPath();
+
+        if ("file".equalsIgnoreCase(scheme)) {
+
+            if (path != null && path.endsWith("/presse.html")) {
+                view.loadUrl(SITE_WEB + "presse.html");
+                return true;
+            }
+
+            if (path != null &&
+                path.startsWith("/android_asset/joelike/")) {
+                return false;
+            }
+
+            return true;
+        }
+
+        if ("https".equalsIgnoreCase(scheme) ||
+            "http".equalsIgnoreCase(scheme)) {
+
+            if (host != null &&
+                (host.equals("joe-like.web.app") ||
+                 host.endsWith(".joe-like.web.app"))) {
+                return false;
+            }
+        }
+
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (Exception e) {
+            // Aucun navigateur compatible.
+        }
+
+        return true;
     }
 
-    private void notifyWebApp() {
+    private void registerDownloadReceiver() {
 
-        if (activity instanceof MainActivity) {
-            ((MainActivity) activity).runOnUiThread(() -> {
-                ((MainActivity) activity).refreshAccountState();
-            });
+        IntentFilter filter = new IntentFilter(
+            DownloadManager.ACTION_DOWNLOAD_COMPLETE
+        );
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(
+                downloadReceiver,
+                filter,
+                Context.RECEIVER_EXPORTED
+            );
+        } else {
+            registerReceiver(downloadReceiver, filter);
+        }
+
+        receiverRegistered = true;
+    }
+
+    // Vérification des mises à jour de l'application
+    private void checkForUpdates() {
+
+        new Thread(() -> {
+
+            HttpURLConnection connection = null;
+
+            try {
+                URL url = new URL(VERSION_URL);
+                connection = (HttpURLConnection) url.openConnection();
+
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(15000);
+                connection.setUseCaches(false);
+                connection.connect();
+
+                if (connection.getResponseCode() != 200) return;
+
+                BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(connection.getInputStream())
+                );
+
+                StringBuilder response = new StringBuilder();
+                String line;
+
+                while ((line = reader.readLine()) != null) {
+                    response.append(line);
+                }
+
+                reader.close();
+
+                JSONObject data = new JSONObject(response.toString());
+
+                int serverVersion = data.getInt("versionCode");
+                String apkUrl = data.getString("apkUrl");
+                int installedVersion = getInstalledVersion();
+
+                runOnUiThread(() -> processUpdate(
+                    serverVersion, installedVersion, apkUrl
+                ));
+
+            } catch (Exception e) {
+                // Une connexion indisponible ne bloque pas l'application.
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+
+        }).start();
+    }
+
+    private int getInstalledVersion() {
+
+        try {
+            android.content.pm.PackageInfo info =
+                getPackageManager().getPackageInfo(getPackageName(), 0);
+
+            if (Build.VERSION.SDK_INT >= 28) {
+                return (int) info.getLongVersionCode();
+            }
+
+            return info.versionCode;
+
+        } catch (Exception e) {
+            return 0;
         }
     }
 
-    private void showMessage(String message) {
-        Toast.makeText(
-            activity,
-            message,
-            Toast.LENGTH_LONG
-        ).show();
+    private void processUpdate(
+        int serverVersion,
+        int installedVersion,
+        String apkUrl
+    ) {
+
+        if (serverVersion <= installedVersion) {
+            clearUpdateData();
+            return;
+        }
+
+        Uri parsedUrl = Uri.parse(apkUrl);
+
+        if (!"https".equalsIgnoreCase(parsedUrl.getScheme())) return;
+
+        preferences.edit()
+            .putInt(KEY_TARGET_VERSION, serverVersion)
+            .putString(KEY_APK_URL, apkUrl)
+            .apply();
+
+        startOrResumeDownload(apkUrl, serverVersion);
+    }
+
+    private void startOrResumeDownload(String apkUrl, int version) {
+
+        long savedId = preferences.getLong(KEY_DOWNLOAD_ID, -1);
+
+        if (savedId != -1) {
+
+            int status = getDownloadStatus(savedId);
+
+            if (status == DownloadManager.STATUS_PENDING ||
+                status == DownloadManager.STATUS_RUNNING ||
+                status == DownloadManager.STATUS_PAUSED) {
+                return;
+            }
+
+            if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                checkDownloadedFile();
+                return;
+            }
+
+            downloadManager.remove(savedId);
+        }
+
+        try {
+            DownloadManager.Request request =
+                new DownloadManager.Request(Uri.parse(apkUrl));
+
+            request.setTitle("Mise à jour JOE LIKE");
+            request.setDescription(
+                "Téléchargement automatique de la version " + version
+            );
+
+            request.setMimeType(
+                "application/vnd.android.package-archive"
+            );
+
+            request.setNotificationVisibility(
+                DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+            );
+
+            request.setAllowedOverMetered(true);
+            request.setAllowedOverRoaming(false);
+
+            request.setDestinationInExternalFilesDir(
+                this,
+                Environment.DIRECTORY_DOWNLOADS,
+                "joelike-update.apk"
+            );
+
+            long downloadId = downloadManager.enqueue(request);
+
+            preferences.edit()
+                .putLong(KEY_DOWNLOAD_ID, downloadId)
+                .apply();
+
+            Toast.makeText(
+                this,
+                "Téléchargement de la mise à jour en cours…",
+                Toast.LENGTH_LONG
+            ).show();
+
+        } catch (Exception e) {
+            Toast.makeText(
+                this,
+                "Impossible de télécharger la mise à jour.",
+                Toast.LENGTH_LONG
+            ).show();
+        }
+    }
+
+    private int getDownloadStatus(long downloadId) {
+
+        try {
+            DownloadManager.Query query =
+                new DownloadManager.Query();
+
+            query.setFilterById(downloadId);
+
+            android.database.Cursor cursor =
+                downloadManager.query(query);
+
+            if (cursor != null) {
+                try {
+                    if (cursor.moveToFirst()) {
+                        return cursor.getInt(
+                            cursor.getColumnIndexOrThrow(
+                                DownloadManager.COLUMN_STATUS
+                            )
+                        );
+                    }
+                } finally {
+                    cursor.close();
+                }
+            }
+
+        } catch (Exception e) {
+            // Téléchargement introuvable.
+        }
+
+        return -1;
+    }
+
+    private void checkDownloadedFile() {
+
+        long downloadId = preferences.getLong(KEY_DOWNLOAD_ID, -1);
+
+        if (downloadId == -1) return;
+
+        int status = getDownloadStatus(downloadId);
+
+        if (status == DownloadManager.STATUS_SUCCESSFUL) {
+            installDownloadedApk();
+
+        } else if (status == DownloadManager.STATUS_FAILED) {
+
+            downloadManager.remove(downloadId);
+
+            preferences.edit()
+                .remove(KEY_DOWNLOAD_ID)
+                .apply();
+
+            Toast.makeText(
+                this,
+                "Le téléchargement a échoué. Réessaie.",
+                Toast.LENGTH_LONG
+            ).show();
+        }
+    }
+
+    private void installDownloadedApk() {
+
+        if (installIntentLaunched) return;
+
+        long downloadId = preferences.getLong(KEY_DOWNLOAD_ID, -1);
+        if (downloadId == -1) return;
+
+        Uri apkUri =
+            downloadManager.getUriForDownloadedFile(downloadId);
+
+        if (apkUri == null) return;
+
+        if (Build.VERSION.SDK_INT >= 26 &&
+            !getPackageManager().canRequestPackageInstalls()) {
+
+            waitingForInstallPermission = true;
+
+            new AlertDialog.Builder(this)
+                .setTitle("Autoriser l'installation")
+                .setMessage(
+                    "Pour installer la nouvelle version de JOE LIKE, " +
+                    "autorise cette application à installer des APK."
+                )
+                .setCancelable(false)
+                .setPositiveButton("Continuer", (dialog, which) -> {
+                    try {
+                        Intent settingsIntent = new Intent(
+                            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.parse("package:" + getPackageName())
+                        );
+
+                        startActivity(settingsIntent);
+
+                    } catch (Exception e) {
+                        waitingForInstallPermission = false;
+                    }
+                })
+                .setNegativeButton("Plus tard", (dialog, which) -> {
+                    waitingForInstallPermission = false;
+                })
+                .show();
+
+            return;
+        }
+
+        try {
+            Intent installIntent = new Intent(Intent.ACTION_VIEW);
+
+            installIntent.setDataAndType(
+                apkUri,
+                "application/vnd.android.package-archive"
+            );
+
+            installIntent.addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK |
+                Intent.FLAG_GRANT_READ_URI_PERMISSION
+            );
+
+            installIntentLaunched = true;
+            startActivity(installIntent);
+
+        } catch (Exception e) {
+
+            installIntentLaunched = false;
+
+            Toast.makeText(
+                this,
+                "Impossible d'ouvrir l'installation.",
+                Toast.LENGTH_LONG
+            ).show();
+        }
+    }
+
+    private void clearUpdateData() {
+
+        long downloadId = preferences.getLong(KEY_DOWNLOAD_ID, -1);
+
+        if (downloadId != -1) {
+            downloadManager.remove(downloadId);
+        }
+
+        preferences.edit()
+            .remove(KEY_DOWNLOAD_ID)
+            .remove(KEY_TARGET_VERSION)
+            .remove(KEY_APK_URL)
+            .apply();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        if (waitingForInstallPermission) {
+
+            waitingForInstallPermission = false;
+
+            if (Build.VERSION.SDK_INT >= 26 &&
+                getPackageManager().canRequestPackageInstalls()) {
+                installDownloadedApk();
+            }
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+
+        if (receiverRegistered) {
+            try {
+                unregisterReceiver(downloadReceiver);
+            } catch (Exception e) {
+                // Déjà désenregistré.
+            }
+        }
+
+        super.onDestroy();
+    }
+
+    @Override
+    public void onBackPressed() {
+
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
     }
 }

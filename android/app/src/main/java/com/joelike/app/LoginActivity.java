@@ -13,6 +13,7 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.ImageButton;
 
 import androidx.credentials.Credential;
 import androidx.credentials.CredentialManager;
@@ -36,6 +37,8 @@ public class LoginActivity extends Activity {
     private Button emailButton;
     private Button googleButton;
     private ProgressBar progress;
+    private ImageButton passwordVisibilityButton;
+    private boolean passwordVisible = false;
 
     private final int navy = Color.rgb(11, 31, 75);
     private final int yellow = Color.rgb(255, 204, 0);
@@ -100,6 +103,13 @@ public class LoginActivity extends Activity {
         );
         styleInput(emailInput);
 
+        // Champ mot de passe avec bouton afficher/masquer
+        LinearLayout passwordContainer = new LinearLayout(this);
+        passwordContainer.setOrientation(LinearLayout.HORIZONTAL);
+        passwordContainer.setGravity(Gravity.CENTER_VERTICAL);
+        passwordContainer.setBackgroundTintList(null);
+        passwordContainer.setBackgroundColor(Color.TRANSPARENT);
+
         passwordInput = new EditText(this);
         passwordInput.setSingleLine(true);
         passwordInput.setHint("Mot de passe");
@@ -109,7 +119,44 @@ public class LoginActivity extends Activity {
             InputType.TYPE_CLASS_TEXT |
             InputType.TYPE_TEXT_VARIATION_PASSWORD
         );
-        styleInput(passwordInput);
+        passwordInput.setPadding(dp(14), dp(12), dp(8), dp(12));
+        passwordInput.setBackgroundTintList(
+            android.content.res.ColorStateList.valueOf(yellow)
+        );
+
+        LinearLayout.LayoutParams passwordParams =
+            new LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                1
+            );
+        passwordParams.bottomMargin = dp(12);
+        passwordInput.setLayoutParams(passwordParams);
+
+        passwordVisibilityButton = new ImageButton(this);
+        passwordVisibilityButton.setImageResource(
+            android.R.drawable.ic_menu_view
+        );
+        passwordVisibilityButton.setContentDescription(
+            "Afficher le mot de passe"
+        );
+        passwordVisibilityButton.setBackgroundColor(Color.TRANSPARENT);
+        passwordVisibilityButton.setColorFilter(yellow);
+
+        LinearLayout.LayoutParams eyeParams =
+            new LinearLayout.LayoutParams(
+                dp(48),
+                dp(50)
+            );
+        eyeParams.bottomMargin = dp(12);
+        passwordVisibilityButton.setLayoutParams(eyeParams);
+
+        passwordVisibilityButton.setOnClickListener(v ->
+            togglePasswordVisibility()
+        );
+
+        passwordContainer.addView(passwordInput);
+        passwordContainer.addView(passwordVisibilityButton);
 
         emailButton = makeButton("Se connecter", yellow, navy);
         emailButton.setOnClickListener(v -> signInWithEmail());
@@ -132,7 +179,7 @@ public class LoginActivity extends Activity {
         content.addView(heading);
         content.addView(subtitle);
         content.addView(emailInput);
-        content.addView(passwordInput);
+        content.addView(passwordContainer);
         content.addView(emailButton);
         content.addView(googleButton);
         content.addView(forgot);
@@ -144,6 +191,41 @@ public class LoginActivity extends Activity {
         ));
 
         setContentView(root);
+    }
+
+    private void togglePasswordVisibility() {
+        int cursorPosition = passwordInput.getSelectionStart();
+
+        if (passwordVisible) {
+            passwordInput.setInputType(
+                InputType.TYPE_CLASS_TEXT |
+                InputType.TYPE_TEXT_VARIATION_PASSWORD
+            );
+            passwordVisibilityButton.setImageResource(
+                android.R.drawable.ic_menu_view
+            );
+            passwordVisibilityButton.setContentDescription(
+                "Afficher le mot de passe"
+            );
+            passwordVisible = false;
+        } else {
+            passwordInput.setInputType(
+                InputType.TYPE_CLASS_TEXT |
+                InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+            );
+            passwordVisibilityButton.setImageResource(
+                android.R.drawable.ic_menu_view
+            );
+            passwordVisibilityButton.setContentDescription(
+                "Masquer le mot de passe"
+            );
+            passwordVisible = true;
+        }
+
+        passwordInput.setSelection(
+            Math.max(0, Math.min(cursorPosition,
+                passwordInput.getText().length()))
+        );
     }
 
     private void styleInput(EditText input) {
@@ -220,9 +302,7 @@ public class LoginActivity extends Activity {
             GetGoogleIdOption option =
                 new GetGoogleIdOption.Builder()
                     .setServerClientId(
-                        getString(
-                            R.string.default_web_client_id
-                        )
+                        getString(R.string.default_web_client_id)
                     )
                     .setFilterByAuthorizedAccounts(false)
                     .build();
@@ -360,6 +440,10 @@ public class LoginActivity extends Activity {
 
         if (googleButton != null) {
             googleButton.setEnabled(!loading);
+        }
+
+        if (passwordVisibilityButton != null) {
+            passwordVisibilityButton.setEnabled(!loading);
         }
     }
 

@@ -1,18 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Connexion Internet -->
     <uses-permission android:name="android.permission.INTERNET" />
-
-    <!-- Installation des mises à jour APK -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
-    <!-- Lecture musicale en arrière-plan -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
-    <!-- Notifications Android 13 et versions ultérieures -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
@@ -22,10 +17,13 @@
         android:icon="@drawable/photo_01"
         android:theme="@style/AppTheme">
 
-        <!-- Canal utilisé pour les notifications reçues en arrière-plan -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="joelike_updates" />
+
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false" />
 
         <activity
             android:name=".MainActivity"
@@ -39,19 +37,19 @@
 
         </activity>
 
-        <!-- Service de lecture musicale -->
         <service
             android:name=".BackgroundPlaybackService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
-        <!-- Service de notifications Firebase -->
         <service
             android:name=".JoeLikeMessagingService"
             android:exported="false">
+
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
+
         </service>
 
     </application>
